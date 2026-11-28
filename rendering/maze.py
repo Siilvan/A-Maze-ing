@@ -116,10 +116,6 @@ class CanvasMaze(CanvasElement):
 
         return str(IMG_DIR / f"{'_'.join(path)}_{random.randint(1, 7)}.png")
 
-    def draw_entry_exit(self) -> None:
-        self.draw_cell(*self.conf.entry_pos)
-        self.draw_cell(*self.conf.exit_pos)
-
     def clear_image_cache(self) -> None:
         for img in self.image_cache.values():
             img.destroy(self.window.mlx, self.window.mptr)

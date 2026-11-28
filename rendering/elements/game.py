@@ -1,11 +1,14 @@
-from ..canvas import CanvasElement, Rect, Canvas
+from typing import override, Callable
+from pathlib import Path
+import time
+
+from ..canvas import CanvasElement, Rect
 from ..colors import Colors
 from ..maze import CanvasMaze
 from ..vector import Vector2
-from typing import override
-from pathlib import Path
 from ..window import MlxImage
 from .player import Player
+from .text import CanvasText
 
 IMG_DIR = Path(__file__).resolve().parent / "../static/images/game"
 PLAYER_IMG_SIZE = Vector2(3850, 3850)
@@ -15,22 +18,16 @@ class GameOverlay(CanvasElement):
     def __init__(
             self,
             maze: CanvasMaze,
-            canvas: Canvas
             ) -> None:
         super().__init__()
-        self.show_solution = False
         self._goal: MlxImage | None = None
         self.is_active = False
         self.maze = maze
         self.conf = maze.conf
-        self.scale = maze.cell_scale
         self.cell_size = maze.cell_size
-        self.canvas = canvas
-        self.player_scale = (maze.cell_size[0] / PLAYER_IMG_SIZE.x) / 2
-        self.goal_scale = (maze.cell_size[0] / EXIT_IMG_SIZE.x) / 2
-        self.width = len(maze.grid[0])
-        self.height = len(maze.grid)
         self.image_side = maze.image_side
+        self.completed: bool = False
+        self.on_game_end: Callable | None = None
 
     @override
     def _on_key_press(self, button: int):
@@ -48,8 +45,8 @@ class GameOverlay(CanvasElement):
     @override
     def get_rect(self) -> Rect:
         size = Vector2(
-            self.width * self.cell_size[0],
-            self.height * self.cell_size[1],
+            len(self.maze.grid[0]) * self.cell_size[0],
+            len(self.maze.grid) * self.cell_size[1],
         )
         self.rect = Rect(size, self.global_position)
         return self.rect
@@ -69,20 +66,21 @@ class GameOverlay(CanvasElement):
             origin.y + (self.image_side - h) // 2
         )
 
-    def _get_goal(self) -> MlxImage | None:
+    def _get_goal(self, goal_scale: float) -> MlxImage | None:
         if self._goal is None:
             self._goal = MlxImage.from_image(
                 self.window.mlx,
                 self.window.mptr,
                 str(IMG_DIR / "dogg.jpeg"),
-                self.goal_scale
+                goal_scale
             )
         return self._goal
     
     def start_game(self) -> None:
+        p_scale = (self.cell_size[0] / PLAYER_IMG_SIZE.x) / 2
         self.player = Player(
             "john_deliverer.jpg",
-            self.player_scale,
+            p_scale,
             self.maze.grid,
             self.conf.entry_pos,
             self.cell_size
@@ -90,18 +88,26 @@ class GameOverlay(CanvasElement):
         self.add_child(self.player)
         self.player.global_position = self._centered_pos(
             self.conf.entry_pos, PLAYER_IMG_SIZE,
-            self.player_scale,
+            p_scale,
             )
-        
-        goal = self._get_goal()
-        self.g_pos = self._centered_pos(self.conf.exit_pos, EXIT_IMG_SIZE, self.goal_scale)
+
+        g_scale = (self.maze.cell_size[0] / EXIT_IMG_SIZE.x) / 2
+        goal = self._get_goal(g_scale)
+        self.g_pos = self._centered_pos(self.conf.exit_pos, EXIT_IMG_SIZE, g_scale)
         self.window.put_image(goal, self.g_pos.x , self.g_pos.y)
-        # do stuff before game start
+        self.completed = False
         self.player.dirty = True
         self.dirty = True
+        # do stuff before game start
         self.is_active = True
+        self.start_time = time.perf_counter()
+
 
     def end_game(self) -> None:
+        if self.completed:
+            self.result()
+        else:
+            self.failed()
         self.player.erase_me()
         self.remove_child(self.player)
         self._goal.clear_image(self.window.bg)
@@ -109,15 +115,31 @@ class GameOverlay(CanvasElement):
         self._goal.destroy(self.window.mlx, self.window.mptr)
         self._goal = None
         self.is_active = False
-        self.maze.draw_entry_exit()
-
-    def game_start_end(self) -> None:
-        if not self.is_active:
-            self.start_game()
-        else:
-            self.end_game()
+        time.sleep(2)
+        for c in list(self.children):
+            self.remove_child(c)
+        self.maze.dirty = True
+        if self.on_game_end is not None:
+            self.on_game_end()
 
     def move_player(self, dir: int) -> None:
         new_pos = self.player.take_step(dir)
         if new_pos == Vector2.from_tuple(self.conf.exit_pos):
+            self.end_time = time.perf_counter()
+            self.completed = True
             self.end_game()
+
+    def result(self) -> None:
+        text_pos = Vector2(
+            round(self.window.width / 2), 50
+            )
+        final_time = round(self.end_time - self.start_time, 2)
+        message = f"it took you {final_time} sec"
+        result_message = CanvasText(message, 50, Colors.RED)
+        self.add_child(result_message)
+        result_message.global_position = text_pos
+        result_message.dirty = True
+        result_message.draw()
+
+    def failed(self) -> None:
+        print("failed")

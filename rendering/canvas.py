@@ -156,12 +156,12 @@ class CanvasElement(ABC):
 
     def on_mouse_press(self, button: int, pos: Vector2) -> None:
         self._on_mouse_press(button, pos)
-        for c in self.children:
+        for c in list(self.children):
             c.on_mouse_press(button, pos)
 
     def on_key_press(self, button: int) -> None:
         self._on_key_press(button)
-        for c in self.children:
+        for c in list(self.children):
             c.on_key_press(button)
 
     def draw_rect(self) -> None:
@@ -263,7 +263,7 @@ class CanvasElement(ABC):
         elif not now and self.hovered:
             self.hovered = False
             self._on_hover_exit()
-        for c in self.children:
+        for c in list(self.children):
             c.update_hover(mouse_pos)
 
     def _on_hover_enter(self) -> None:

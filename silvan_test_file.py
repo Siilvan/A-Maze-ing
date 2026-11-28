@@ -70,7 +70,7 @@ def main() -> None:
         grid, conf, window, generator.logo.pocket_cells()
         )
     path_overlay = PathOverlay(maze)
-    game = GameOverlay(maze, canvas)
+    game = GameOverlay(maze)
     menu = CanvasMainMenu(conf, conf_path, maze, generator, path_overlay, game)
     container.add_child(maze)
     container.add_child(menu)
