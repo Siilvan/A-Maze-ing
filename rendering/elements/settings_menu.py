@@ -23,7 +23,7 @@ class CanvasSettings(CanvasElement):
             self,
             conf: MazeConfig,
             conf_path: str | None,
-            path_set: Callable | None = None,
+            path_set: Callable | None = None
             ) -> None:
         super().__init__()
         self.conf_path = conf_path

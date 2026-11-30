@@ -1,6 +1,4 @@
 from ..canvas import CanvasElement, Rect
-from ..colors import Colors
-from ..maze import CanvasMaze
 from ..vector import Vector2
 from typing import override
 from pathlib import Path
@@ -38,11 +36,11 @@ class Player(CanvasElement):
             self.erase_img = None
 
     @override
-    def get_rect(self):
+    def get_rect(self) -> Rect:
         if self.player is not None:
             size = Vector2(self.player.width, self.player.height)
         else:
-            size = Vector2(0,0)
+            size = Vector2(0, 0)
         self.rect = Rect(size, self.global_position)
         return self.rect
 
@@ -52,7 +50,11 @@ class Player(CanvasElement):
         if self.prev_pos is not None:
             self.erase_at(self.prev_pos)
             self.prev_pos = None
-        self.window.put_image(self.player, self.global_position.x, self.global_position.y)
+        if self.player is not None:
+            self.window.put_image(
+                self.player, self.global_position.x,
+                self.global_position.y
+                )
         self.dirty = False
 
     def get_img(self) -> None:
@@ -80,7 +82,7 @@ class Player(CanvasElement):
             self.erase_at(self.prev_pos)
             self.prev_pos = None
         self.erase_at(self.global_position)
-    
+
     def _initialize(self) -> None:
         self.get_img()
 

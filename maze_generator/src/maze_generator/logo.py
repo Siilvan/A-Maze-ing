@@ -1,7 +1,7 @@
 from .config import MazeConfig
 from collections import deque
 import sys
-from .helpers import Logger, ManualExit
+from .helpers import Logger
 
 CHARS: dict[str, list[str]] = {
     "0": ["##.", "#.#", "#.#", "#.#", ".##"],

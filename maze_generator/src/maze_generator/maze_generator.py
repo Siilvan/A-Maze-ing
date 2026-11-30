@@ -214,7 +214,8 @@ class MazeGenerator(ABC):
         """True if (y, x) is a logo cell.
         Out of bounds counts as not blocked."""
         if 0 <= x < self.width and 0 <= y < self.height:
-            return self.blocked[y][x]
+            if self.blocked is not None:
+                return self.blocked[y][x]
         return False
 
     def grid_iterate(self) -> Generator[tuple[int, int, int]]:

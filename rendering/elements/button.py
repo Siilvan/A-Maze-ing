@@ -52,11 +52,11 @@ class CanvasButton(CanvasElement):
             self.callback()
 
     @override
-    def _on_hover_enter(self):
+    def _on_hover_enter(self) -> None:
         self.hover_arrow.color = self.color
         self.hover_arrow.dirty = True
 
     @override
-    def _on_hover_exit(self):
+    def _on_hover_exit(self) -> None:
         self.hover_arrow.color = self.window.bg
         self.hover_arrow.dirty = True

@@ -48,6 +48,7 @@ def main() -> None:
             conf = load_conf(sys.argv[1])
             conf_path = sys.argv[1]
     except Exception as e:
+        Logger.get().e(f"{e}")
         Logger.get().e("No config specified. Using defaults instead.")
         conf = MazeConfig()
     if (conf is None):
@@ -81,8 +82,6 @@ def main() -> None:
     game.global_position = maze.rect.start
     canvas.render_canvas()
     window.loop()
-
-#regenerate maze doesnt find changes in conf file if you dont change it thrrough settings
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 import random
 from typing import Any
-import sys
 
 from .utils import try_parse
 from .helpers import (
@@ -60,7 +59,7 @@ class MazeConfig:
             return random.getrandbits(8 * 4)
         return self.seed
 
-    def validate_config(self) -> bool:
+    def validate_config(self) -> None:
         """
         Validates the config and it's current parameters.
         ensures everything is how it should be.
@@ -82,9 +81,10 @@ class MazeConfig:
         blocked_cells = logo.make_logo()
         if blocked_cells is None:
             raise ManualExit("User exited program - quitting")
-        if (blocked_cells[self.exit_pos[1]][self.exit_pos[0]] or
+        if (
+            blocked_cells[self.exit_pos[1]][self.exit_pos[0]] or
             blocked_cells[self.entry_pos[1]][self.entry_pos[0]]
-            ):
+        ):
             raise MazeGenerationException("Exit or entry is inside logo")
 
     @classmethod

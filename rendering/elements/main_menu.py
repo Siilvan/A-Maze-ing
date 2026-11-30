@@ -6,7 +6,7 @@ from .button import CanvasButton
 from .path_overlay import PathOverlay
 from .settings_menu import CanvasSettings
 from .game import GameOverlay
-from maze_generator import RowByRowMazeGenerator, MazeConfig
+from maze_generator import RowByRowMazeGenerator, MazeConfig, Logger
 
 
 class CanvasMainMenu(CanvasElement):
@@ -61,6 +61,17 @@ class CanvasMainMenu(CanvasElement):
         self.vbox.add_child(self.settings_window)
 
     def regenerate(self) -> None:
+        try:
+            if self.conf_path is not None:
+                self.conf = MazeConfig.from_file(self.conf_path)
+        except MazeConfig.ParseError as e:
+            Logger.get().e(
+                f"Parse error: {e.msg}\n\n\t{e.line_n}: {e.line[:-1]} < HERE\n"
+                )
+            return
+        except Exception as e:
+            Logger.get().e(f"{e}")
+            return
         self.gen = new_gen = RowByRowMazeGenerator(self.conf)
         new_gen.generate_maze()
         new_gen.write_grid_to_file()
@@ -104,7 +115,7 @@ class CanvasMainMenu(CanvasElement):
             self.path_overlay.show_solution = True
         self.path_overlay.dirty = True
 
-    def layout(self):
+    def layout(self) -> None:
         if not self.children:
             self.add_child(self.vbox)
         for c in list(self.vbox.children):

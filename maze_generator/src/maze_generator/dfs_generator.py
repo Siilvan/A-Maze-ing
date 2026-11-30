@@ -60,8 +60,9 @@ class DFSMazeGenerator(MazeGenerator):
             ):
                 return False
 
-            if self.blocked[cell[1]][cell[0]]:
-                return False
+            if self.blocked is not None:
+                if self.blocked[cell[1]][cell[0]]:
+                    return False
             return True
 
         neighbours: list[tuple[int, int] | None] = []
