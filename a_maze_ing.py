@@ -7,7 +7,7 @@ from maze_generator import (
     Logger)
 from rendering import (
     CanvasMaze, CanvasMainMenu, MlxWindow, Canvas, Colors,
-    CanvasContainer, PathOverlay
+    CanvasContainer, PathOverlay, GameOverlay
 )
 
 
@@ -38,24 +38,18 @@ def load_conf(conf_path: str) -> MazeConfig | None:
     return None
 
 
-class ConfigPath:
-    path: str
-
-    @classmethod
-    def set_path(cls, path: str) -> None:
-        cls.path = path
-
-
 def main() -> None:
     conf: MazeConfig | None = None
+    conf_path: str | None = None
     try:
         if (len(sys.argv) < 2):
-            raise Exception()
+            raise Exception("")
         else:
             conf = load_conf(sys.argv[1])
             conf_path = sys.argv[1]
-    except Exception:
-        Logger.get().e("No config specified.")
+    except Exception as e:
+        Logger.get().e("No config specified. Using defaults instead.")
+        conf = MazeConfig()
     if (conf is None):
         Logger.get().e("Failed to load configuration.")
         return
@@ -64,6 +58,7 @@ def main() -> None:
         generator.generate_maze()
     except ManualExit as e:
         Logger.get().e(f"{e}")
+        return
     grid: list[list[int]] = generator.get_maze()
     generator.write_grid_to_file()
     window: MlxWindow = MlxWindow()
@@ -71,20 +66,22 @@ def main() -> None:
     canvas: Canvas = Canvas(window)
     container = CanvasContainer(100, 100)
     canvas.add_child(container)
-    solution: list[tuple[int, int]] | None = generator.get_solution()
-    if (solution is None):
-        Logger.get().e("Failed to solve maze.")
 
-    maze: CanvasMaze = CanvasMaze(grid, conf, window)
-    overlay = PathOverlay(maze, solution)
-    menu = CanvasMainMenu(conf, conf_path, maze, generator, overlay)
+    maze: CanvasMaze = CanvasMaze(
+        grid, conf, window, generator.logo.pocket_cells()
+        )
+    path_overlay = PathOverlay(maze)
+    game = GameOverlay(maze)
+    menu = CanvasMainMenu(conf, conf_path, maze, generator, path_overlay, game)
     container.add_child(maze)
     container.add_child(menu)
-    canvas.add_child(overlay)
-    overlay.global_position = maze.rect.start
-    print(maze.rect)
+    canvas.add_child(path_overlay)
+    canvas.add_child(game)
+    path_overlay.global_position = maze.rect.start
+    game.global_position = maze.rect.start
     canvas.render_canvas()
     window.loop()
+
 
 
 if __name__ == "__main__":
