@@ -38,7 +38,7 @@ class Player(CanvasElement):
             self.erase_img = None
 
     @override
-    def get_rect(self):
+    def get_rect(self) -> Rect:
         if self.player is not None:
             size = Vector2(self.player.width, self.player.height)
         else:
@@ -52,7 +52,9 @@ class Player(CanvasElement):
         if self.prev_pos is not None:
             self.erase_at(self.prev_pos)
             self.prev_pos = None
-        self.window.put_image(self.player, self.global_position.x, self.global_position.y)
+        if (self.player is not None):
+            self.window.put_image(self.player, self.global_position.x,
+                              self.global_position.y)
         self.dirty = False
 
     def get_img(self) -> None:

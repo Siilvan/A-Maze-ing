@@ -39,7 +39,7 @@ class GameOverlay(CanvasElement):
             self._goal = None
 
     @override
-    def _on_key_press(self, button: int):
+    def _on_key_press(self, button: int) -> None:
         if not self.is_active:
             return
         if button == 65362:
@@ -103,7 +103,8 @@ class GameOverlay(CanvasElement):
         g_scale = (self.maze.cell_size[0] / EXIT_IMG_SIZE.x) / 2
         goal = self._get_goal(g_scale)
         self.g_pos = self._centered_pos(self.conf.exit_pos, EXIT_IMG_SIZE, g_scale)
-        self.window.put_image(goal, self.g_pos.x , self.g_pos.y)
+        if (goal is not None):
+            self.window.put_image(goal, self.g_pos.x , self.g_pos.y)
         self.completed = False
         self.player.dirty = True
         self.dirty = True
@@ -118,9 +119,10 @@ class GameOverlay(CanvasElement):
             self.failed()
         self.player.erase_me()
         self.remove_child(self.player)
-        self._goal.clear_image(self.window.bg)
-        self.window.put_image(self._goal, self.g_pos.x, self.g_pos.y)
-        self._goal.destroy(self.window.mlx, self.window.mptr)
+        if (self._goal is not None):
+            self._goal.clear_image(self.window.bg)
+            self.window.put_image(self._goal, self.g_pos.x, self.g_pos.y)
+            self._goal.destroy(self.window.mlx, self.window.mptr)
         self._goal = None
         self.is_active = False
         time.sleep(2)

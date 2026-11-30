@@ -1,6 +1,5 @@
 import random
 from typing import Any
-import sys
 
 from .utils import try_parse
 from .helpers import (
@@ -83,8 +82,7 @@ class MazeConfig:
         if blocked_cells is None:
             raise ManualExit("User exited program - quitting")
         if (blocked_cells[self.exit_pos[1]][self.exit_pos[0]] or
-            blocked_cells[self.entry_pos[1]][self.entry_pos[0]]
-            ):
+                blocked_cells[self.entry_pos[1]][self.entry_pos[0]]):
             raise MazeGenerationException("Exit or entry is inside logo")
 
     @classmethod

@@ -119,7 +119,7 @@ class CanvasMainMenu(CanvasElement):
             self.path_overlay.show_solution = True
         self.path_overlay.dirty = True
 
-    def layout(self):
+    def layout(self) -> None:
         if not self.children:
             self.add_child(self.vbox)
         for c in list(self.vbox.children):

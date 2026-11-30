@@ -213,6 +213,8 @@ class MazeGenerator(ABC):
     def is_blocked(self, y: int, x: int) -> bool:
         """True if (y, x) is a logo cell.
         Out of bounds counts as not blocked."""
+        if (self.blocked is None):
+            return (False)
         if 0 <= x < self.width and 0 <= y < self.height:
             return self.blocked[y][x]
         return False
