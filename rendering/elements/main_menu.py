@@ -1,5 +1,5 @@
 from ..canvas import CanvasElement, Rect
-from ..colors import Colors
+from ..colors import Color, Colors
 from ..maze import CanvasMaze
 from .container import CanvasContainer
 from .button import CanvasButton
@@ -22,6 +22,8 @@ class CanvasMainMenu(CanvasElement):
         self.main_options: list[str] = [
             "Regenerate",
             "Settings",
+            "Change color",
+            "Reset color",
             "Show path",
             "Game",
         ]
@@ -61,19 +63,7 @@ class CanvasMainMenu(CanvasElement):
         self.vbox.add_child(self.settings_window)
 
     def regenerate(self) -> None:
-        self.gen = new_gen = RowByRowMazeGenerator(self.conf)
-        new_gen.generate_maze()
-        new_gen.write_grid_to_file()
-        new_grid = new_gen.get_maze()
-        self.curr_maze.set_new_grid(
-            new_grid,
-            self.window,
-            new_gen.logo.pocket_cells())
-        self.curr_maze.conf = self.conf
-        self.path_overlay.set_vars(self.curr_maze)
-        self.game_overlay.set_vars(self.curr_maze)
-        if (self.parent is not None):
-            self.parent.dirty_tree()
+        self._regen_maze()
 
     def game(self) -> None:
         if self.game_overlay.is_active:
@@ -84,6 +74,29 @@ class CanvasMainMenu(CanvasElement):
         self.options = self.game_options.copy()
         self.layout()
         self.dirty = True
+
+    def _regen_maze(self,
+                    tint: Color = Colors.WHITE) -> None:
+        self.gen = new_gen = RowByRowMazeGenerator(self.conf)
+        new_gen.generate_maze()
+        new_gen.write_grid_to_file()
+        new_grid = new_gen.get_maze()
+        self.curr_maze.set_new_grid(
+            new_grid,
+            self.window,
+            new_gen.logo.pocket_cells())
+        self.curr_maze.cell_tint = tint
+        self.curr_maze.conf = self.conf
+        self.path_overlay.set_vars(self.curr_maze)
+        self.game_overlay.set_vars(self.curr_maze)
+        if (self.parent is not None):
+            self.parent.dirty_tree()
+
+    def change_color(self) -> None:
+        self._regen_maze(Colors.random())
+
+    def reset_color(self) -> None:
+        self._regen_maze(Colors.WHITE)
 
     def revert_menu(self) -> None:
         self.options = self.main_options.copy()

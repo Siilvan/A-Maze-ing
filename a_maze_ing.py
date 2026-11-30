@@ -64,7 +64,7 @@ def main() -> None:
     canvas.add_child(container)
 
     maze: CanvasMaze = CanvasMaze(
-        grid, conf, window, set([]), Colors.BLACK
+        grid, conf, window, set([])
         )
     path_overlay = PathOverlay(maze)
     game = GameOverlay(maze)
