@@ -60,7 +60,7 @@ class MazeConfig:
             return random.getrandbits(8 * 4)
         return self.seed
 
-    def validate_config(self) -> bool:
+    def validate_config(self) -> None:
         """
         Validates the config and it's current parameters.
         ensures everything is how it should be.

@@ -39,17 +39,13 @@ def load_conf(conf_path: str) -> MazeConfig | None:
 
 
 def main() -> None:
-    conf: MazeConfig | None = None
-    conf_path: str | None = None
-    try:
-        if (len(sys.argv) < 2):
-            raise Exception("")
-        else:
-            conf = load_conf(sys.argv[1])
-            conf_path = sys.argv[1]
-    except Exception as e:
-        Logger.get().e("No config specified. Using defaults instead.")
+    if (len(sys.argv) > 1):
+        conf = load_conf(sys.argv[1])
+        conf_path = sys.argv[1]
+    else:
+        Logger.get().w(f"No config specified, using defaults instead.")
         conf = MazeConfig()
+        conf_path = "/tmp/maze.conf"
     if (conf is None):
         Logger.get().e("Failed to load configuration.")
         return
@@ -68,7 +64,7 @@ def main() -> None:
     canvas.add_child(container)
 
     maze: CanvasMaze = CanvasMaze(
-        grid, conf, window, generator.logo.pocket_cells()
+        grid, conf, window, set([]), Colors.BLACK
         )
     path_overlay = PathOverlay(maze)
     game = GameOverlay(maze)

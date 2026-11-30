@@ -23,9 +23,11 @@ class CanvasMaze(CanvasElement):
     def __init__(self, grid: list[list[int]],
                  maze_config: MazeConfig,
                  window: MlxWindow,
-                 enclosed: set[tuple[int, int]]
+                 enclosed: set[tuple[int, int]],
+                 cell_tint: Color = Colors.WHITE,
                  ) -> None:
         self.conf = maze_config
+        self.cell_tint = cell_tint
         self.image_cache: dict[tuple, MlxImage] = {}
         self.set_new_grid(grid, window, enclosed)
         super().__init__()
@@ -91,7 +93,7 @@ class CanvasMaze(CanvasElement):
             img = MlxImage.from_image(
                 self.window.mlx, self.window.mptr,
                 path, scale=self.cell_scale, bg=fill_color,
-                bg_padding=fill_padding)
+                bg_padding=fill_padding, modulate=self.cell_tint)
             if (img is None):
                 Logger.get().e("Failed to generate cell image.")
                 return None
