@@ -57,8 +57,8 @@ class MlxImage:
         image_path: str,
         scale: float = 1,
         bg: Color = Colors.TRANSPARENT,
-        modulate: Color = Colors.WHITE,
         bg_padding: int = 0,
+        modulate: Color = Colors.WHITE,
     ) -> "MlxImage | None":
         """
         Creates a new MlxImage instance from an existing image
@@ -71,7 +71,8 @@ class MlxImage:
         width, height = pimg.size
         image = MlxImage.new_image(mlx, mlxptr, width, height)
         src = pimg.tobytes()
-        mod: bytes = modulate.to_bytes(image.iformat)
+        if (modulate != Colors.WHITE):
+            mod: bytes = modulate.to_bytes(image.iformat)
         for y in range(height):
             src_start = y * width * 4
             dst_start = y * image.sizeline
@@ -94,7 +95,8 @@ class MlxImage:
                 else:
                     # RGBA -> ARGB (big endian)
                     row[i:i + 4] = row[i + 3:i + 4] + row[i:i + 3]
-                if (modulate != Colors.WHITE):
+                if (modulate != Colors.WHITE
+                    and alpha > 0):
                     for b in range(4):
                         row[i + b] = int(row[i + b] * mod[b]/255)
             image.pixels[dst_start:dst_start + width * 4] = row

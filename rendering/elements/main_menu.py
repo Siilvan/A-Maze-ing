@@ -93,7 +93,9 @@ class CanvasMainMenu(CanvasElement):
             self.parent.dirty_tree()
 
     def change_color(self) -> None:
-        self._regen_maze(Colors.random())
+        new_color: Color = Colors.random()
+        new_color.a = 255
+        self._regen_maze(new_color)
 
     def reset_color(self) -> None:
         self._regen_maze(Colors.WHITE)
