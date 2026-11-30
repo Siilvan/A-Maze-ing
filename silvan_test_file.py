@@ -43,11 +43,11 @@ def main() -> None:
     conf_path: str | None = None
     try:
         if (len(sys.argv) < 2):
-            raise Exception()
+            raise Exception("")
         else:
             conf = load_conf(sys.argv[1])
             conf_path = sys.argv[1]
-    except Exception:
+    except Exception as e:
         Logger.get().e("No config specified. Using defaults instead.")
         conf = MazeConfig()
     if (conf is None):
@@ -58,6 +58,7 @@ def main() -> None:
         generator.generate_maze()
     except ManualExit as e:
         Logger.get().e(f"{e}")
+        return
     grid: list[list[int]] = generator.get_maze()
     generator.write_grid_to_file()
     window: MlxWindow = MlxWindow()
@@ -80,6 +81,8 @@ def main() -> None:
     game.global_position = maze.rect.start
     canvas.render_canvas()
     window.loop()
+
+#regenerate maze doesnt find changes in conf file if you dont change it thrrough settings
 
 
 if __name__ == "__main__":

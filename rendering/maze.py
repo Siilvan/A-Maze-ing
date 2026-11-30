@@ -1,5 +1,6 @@
 from pathlib import Path
 import random
+from typing import override
 import time
 
 from maze_generator.maze_generator import N, E, S, W
@@ -29,6 +30,10 @@ class CanvasMaze(CanvasElement):
         self.set_new_grid(grid, window, enclosed)
         super().__init__()
 
+    def _destroy(self) -> None:
+        self.clear_image_cache()
+
+    @override
     def get_rect(self) -> Rect:
         rows, cols = len(self.grid), len(self.grid[0])
         self.rect = Rect(
@@ -40,6 +45,7 @@ class CanvasMaze(CanvasElement):
         )
         return self.rect
 
+    @override
     def _draw(self) -> None:
         """
         Draws the maze on screen, cell by cell

@@ -70,13 +70,16 @@ class CanvasMainMenu(CanvasElement):
             self.window,
             new_gen.logo.pocket_cells())
         self.curr_maze.conf = self.conf
-        self.path_overlay.update_vars(self.curr_maze)
+        self.path_overlay.set_vars(self.curr_maze)
+        self.game_overlay.set_vars(self.curr_maze)
         if (self.parent is not None):
             self.parent.dirty_tree()
 
     def game(self) -> None:
         if self.game_overlay.is_active:
             return
+        self.path_overlay.show_solution = False
+        self.path_overlay.dirty = True
         self.game_overlay.start_game()
         self.options = self.game_options.copy()
         self.layout()
@@ -89,7 +92,6 @@ class CanvasMainMenu(CanvasElement):
 
     def give_up(self) -> None:
         self.game_overlay.end_game()
-
 
     def show_path(self) -> None:
         solution = self.gen.get_solution()

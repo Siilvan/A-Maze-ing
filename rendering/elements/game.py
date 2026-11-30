@@ -11,7 +11,7 @@ from .player import Player
 from .text import CanvasText
 
 IMG_DIR = Path(__file__).resolve().parent / "../static/images/game"
-PLAYER_IMG_SIZE = Vector2(3850, 3850)
+PLAYER_IMG_SIZE = Vector2(200, 200)
 EXIT_IMG_SIZE = Vector2(200, 200)
 
 class GameOverlay(CanvasElement):
@@ -22,12 +22,21 @@ class GameOverlay(CanvasElement):
         super().__init__()
         self._goal: MlxImage | None = None
         self.is_active = False
+        self.set_vars(maze)
+        self.completed: bool = False
+        self.on_game_end: Callable | None = None
+
+    def set_vars(self, maze: CanvasMaze) -> None:
         self.maze = maze
         self.conf = maze.conf
         self.cell_size = maze.cell_size
         self.image_side = maze.image_side
-        self.completed: bool = False
-        self.on_game_end: Callable | None = None
+        
+    @override
+    def _destroy(self) -> None:
+        if self._goal is not None:
+            self._goal.destroy(self.window.mlx, self.window.mptr)
+            self._goal = None
 
     @override
     def _on_key_press(self, button: int):
@@ -79,7 +88,7 @@ class GameOverlay(CanvasElement):
     def start_game(self) -> None:
         p_scale = (self.cell_size[0] / PLAYER_IMG_SIZE.x) / 2
         self.player = Player(
-            "john_deliverer.jpg",
+            "john_deliverer_2.jpg",
             p_scale,
             self.maze.grid,
             self.conf.entry_pos,
@@ -98,7 +107,6 @@ class GameOverlay(CanvasElement):
         self.completed = False
         self.player.dirty = True
         self.dirty = True
-        # do stuff before game start
         self.is_active = True
         self.start_time = time.perf_counter()
 

@@ -1,8 +1,11 @@
 import random
 from typing import Any
+import sys
 
 from .utils import try_parse
-from .helpers import MazeGenerationException, MazeSizeException
+from .helpers import (
+    MazeGenerationException, MazeSizeException, ManualExit
+    )
 
 
 class MazeConfig:
@@ -62,6 +65,7 @@ class MazeConfig:
         Validates the config and it's current parameters.
         ensures everything is how it should be.
         """
+        from .logo import Logos
         if self.width < 2 or self.height < 2:
             raise MazeSizeException("Maze must be at least 2 wide and 2 high")
         if (not 0 <= self.entry_pos[1] < self.height or
@@ -73,6 +77,15 @@ class MazeConfig:
         if (self.exit_pos == self.entry_pos):
             raise MazeGenerationException(
                 "Entry and exit are on the same position")
+
+        logo = Logos(self.logo.strip("\n"), self, True)
+        blocked_cells = logo.make_logo()
+        if blocked_cells is None:
+            raise ManualExit("User exited program - quitting")
+        if (blocked_cells[self.exit_pos[1]][self.exit_pos[0]] or
+            blocked_cells[self.entry_pos[1]][self.entry_pos[0]]
+            ):
+            raise MazeGenerationException("Exit or entry is inside logo")
 
     @classmethod
     def from_file(cls, path: str) -> "MazeConfig":

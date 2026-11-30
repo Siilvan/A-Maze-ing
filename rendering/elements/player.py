@@ -29,6 +29,15 @@ class Player(CanvasElement):
         super().__init__()
 
     @override
+    def _destroy(self) -> None:
+        if self.player is not None:
+            self.player.destroy(self.window.mlx, self.window.mptr)
+            self.player = None
+        if self.erase_img is not None:
+            self.erase_img.destroy(self.window.mlx, self.window.mptr)
+            self.erase_img = None
+
+    @override
     def get_rect(self):
         if self.player is not None:
             size = Vector2(self.player.width, self.player.height)

@@ -164,6 +164,11 @@ class CanvasElement(ABC):
         for c in list(self.children):
             c.on_key_press(button)
 
+    def on_key_release(self, button: int) -> None:
+        self._on_key_release(button)
+        for c in list(self.children):
+            c.on_key_release(button)
+
     def draw_rect(self) -> None:
         """
         Draws the borders of this object. Used for debug purposes
@@ -206,6 +211,10 @@ class CanvasElement(ABC):
         """
         return
 
+    def _on_key_release(self, button: int) -> None:
+        """On key release"""
+        return
+
     def _initialize(self) -> None:
         """
         _initialize method gets called when the child element is added
@@ -229,6 +238,10 @@ class CanvasElement(ABC):
         """
         return
 
+    def _destroy(self) -> None:
+        """Destroy the elements resources. Override in subclasses."""
+        return
+
     def add_child(self, child: "CanvasElement") -> None:
         """
         Adds a child to this canvas element
@@ -250,7 +263,13 @@ class CanvasElement(ABC):
         self.children.remove(child)
         child.dirty = True
         child.clear()
+        child.destroy()
         child.parent = None
+
+    def destroy(self) -> None:
+        for c in self.children:
+            c.destroy()
+        self._destroy()
 
     def is_hovering(self, mouse_pos: Vector2) -> bool:
         return self.rect.has_point(mouse_pos)
@@ -272,6 +291,12 @@ class CanvasElement(ABC):
     def _on_hover_exit(self) -> None:
         pass
 
+    def close_window(self, mptr: int) -> None:
+        self.destroy()
+        self.window.mlx.mlx_loop_exit(mptr)
+        Logger.get().i("Window got closed successfully!")
+        return
+
 
 class Canvas:
     class Anchors(tuple, Enum):
@@ -291,7 +316,6 @@ class Canvas:
         self.mouse_pos: Vector2 = Vector2(-1, -1)
         self.window.hook_mouse_press(self._catch_mouse_press)
         self.window.hook_loop(self.process_loop, None)
-        self.window.hook_key_press(self._catch_key_press)
         self.window.mlx.mlx_hook(
             self.window.wptr,
             33,
@@ -301,6 +325,12 @@ class Canvas:
         )
         self.window.mlx.mlx_hook(
             self.window.wptr, 6, 64, self._catch_mouse_move, None
+        )
+        self.window.mlx.mlx_hook(
+            self.window.wptr, 2, 1, self._catch_key_press, None
+        )
+        self.window.mlx.mlx_hook(
+            self.window.wptr, 3, 2, self._catch_key_release, None
         )
 
     def process_loop(self, _p: None) -> None:
@@ -332,7 +362,12 @@ class Canvas:
         for c in self.children:
             c.on_key_press(key)
 
+    def _catch_key_release(self, key: int, _p: None) -> None:
+        for c in self.children:
+            c.on_key_release(key)
+
     def close_window(self, mptr: int) -> None:
+        self.destroy()
         self.window.mlx.mlx_loop_exit(mptr)
         Logger.get().i("Window got closed successfully!")
         return
@@ -348,3 +383,7 @@ class Canvas:
     def render_canvas(self, debug: bool = False) -> None:
         for c in self.children:
             c.draw(debug)
+
+    def destroy(self) -> None:
+        for c in self.children:
+            c.destroy()

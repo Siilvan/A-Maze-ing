@@ -1,4 +1,4 @@
-from maze_generator import MazeConfig, Logger
+from maze_generator import MazeConfig, Logger, ManualExit
 from ..canvas import CanvasElement, Rect
 from ..colors import Colors
 from .text import CanvasText
@@ -69,8 +69,13 @@ class CanvasSettings(CanvasElement):
             new_conf = MazeConfig.from_file(self.conf_path)
         except MazeConfig.ParseError as e:
             Logger.get().e(f"{e.msg}")
+            return
+        except ManualExit as e:
+            Logger.get().e(f"{e}")
+            self.close_window(self.window.mptr)
         except Exception as e:
             Logger.get().e(f"{e}")
+            return
 
         if new_conf is None:
             if old_settings is not None:

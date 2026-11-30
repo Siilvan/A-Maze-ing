@@ -30,11 +30,56 @@ class CanvasText(CanvasElement):
     def __init__(
         self, text: str, font_size: int = 12, color: Color = Colors.BLACK
     ) -> None:
-        self.text = text
-        self.font_size = font_size
-        self.color = color
+        self._text = text
+        self._font_size = font_size
+        self._color = color
+        self._image: MlxImage | None = None
         super().__init__()
 
+    @property
+    def text(self) -> str:
+        return self._text
+
+    @text.setter
+    def text(self, value: str) -> None:
+        if value != self._text:
+            self._text = value
+            self._invalidate()
+
+    @property
+    def font_size(self) -> int:
+        return self._font_size
+
+    @font_size.setter
+    def font_size(self, value: int) -> None:
+        if value != self._font_size:
+            self._font_size = value
+            self._invalidate()
+
+    @property
+    def color(self) -> Color:
+        return self._color
+
+    @color.setter
+    def color(self, value: Color) -> None:
+        if value != self._color:
+            self._color = value
+            self._invalidate()
+
+    def _free_image(self) -> None:
+        if self._image is not None:
+            self._image.destroy(self.window.mlx, self.window.mptr)
+            self._image = None
+
+    def _invalidate(self) -> None:
+        self._free_image()
+        self.dirty = True
+
+    @override
+    def _destroy(self) -> None:
+        self._free_image()
+
+    @override
     def get_rect(self) -> Rect:
         width, height = measure_text(self.text, self.font_size)
         self.rect = Rect(Vector2(width, height), self.global_position)
@@ -42,13 +87,14 @@ class CanvasText(CanvasElement):
 
     @override
     def _draw(self) -> None:
-        image: MlxImage | None = self._get_string_image(self.text)
-        if image is None:
-            logger.e(f"Failed to generate image for string '{self.text}'")
-            return
+        if self._image is None:
+            self._image = self._get_string_image(self._text)
+            if self._image is None:
+                logger.e(f"Failed to generate image for string '{self._text}'")
+                return
         self.get_rect()
         self.window.put_image(
-            image, self.global_position.x, self.global_position.y
+            self._image, self.global_position.x, self.global_position.y
         )
 
     def _get_string_image(self, string: str) -> MlxImage | None:

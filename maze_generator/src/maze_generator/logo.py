@@ -62,10 +62,11 @@ CHARS: dict[str, list[str]] = {
 
 
 class Logos:
-    def __init__(self, logo: str, conf: MazeConfig) -> None:
+    def __init__(self, logo: str, conf: MazeConfig, ask: bool) -> None:
         self.logo = logo
         self.width = conf.width
         self.height = conf.height
+        self.ask = ask
         self.full_logo: list[list[bool]] = [
             [False for _ in range(self.width)] for _ in range(self.height)
         ]
@@ -73,7 +74,7 @@ class Logos:
             [False for _ in range(self.width)] for _ in range(self.height)
         ]
 
-    def make_logo(self) -> list[list[bool]]:
+    def make_logo(self) -> list[list[bool]] | None:
         glyph_rows = 5
         logo_grid: list[list[bool]] = [[] for _ in range(glyph_rows)]
         if not self.logo:
@@ -88,29 +89,16 @@ class Logos:
                 logo_grid[r].extend(glyph[r])
 
         logo_width = len(logo_grid[0])
-        logo_len = 0
-        for i in range(len(self.logo)):
-            logo_len += 3
-            if i < len(self.logo) - 1 and self.logo[i + 1] != " ":
-                logo_len += 1
-
-        if self.height < 7 or self.width < logo_len + 2:
-            Logger.get().w(
-                f"Maze too small for logo: must be at least {logo_len + 2}"
-                f" wide and 7 high."
-            )
-            Logger.get().w(
-                "Continue printing maze without logo? (y/n) ", end=""
-            )
-            sys.stdout.flush()
-            y_n = sys.stdin.readline().strip()
-            if y_n.lower() == "y":
-                return [
-                    [False for _ in range(self.width)]
-                    for _ in range(self.height)
+        result = self.check_logo_fit()
+        if result == 0:
+            return [
+                [False for _ in range(self.width)]
+                for _ in range(self.height)
                 ]
-            else:
-                raise ManualExit("User exited program - quitting")
+        elif result == 1:
+            pass
+        elif result == 2:
+            return None
         start_r = (self.height - glyph_rows) // 2
         start_c = (self.width - logo_width) // 2
 
@@ -121,6 +109,31 @@ class Logos:
         self.glyph = [row[:] for row in self.full_logo]
         self.fill_pockets()
         return self.full_logo
+
+    def check_logo_fit(self) -> int:
+        logo_len = 0
+        for i in range(len(self.logo)):
+            logo_len += 3
+            if i < len(self.logo) - 1 and self.logo[i + 1] != " ":
+                logo_len += 1
+
+        if self.height < 7 or self.width < logo_len + 2:
+            if not self.ask:
+                return 0
+            Logger.get().w(
+                f"Maze too small for logo: must be at least {logo_len + 2}"
+                f" wide and 7 high."
+            )
+            Logger.get().w(
+                "Continue printing maze without logo? (y/n) ", end=""
+            )
+            sys.stdout.flush()
+            y_n = sys.stdin.readline().strip()
+            if y_n.lower() != "y":
+                return 2
+            else:
+                return 0
+        return 1
 
     def pocket_cells(self) -> set[tuple[int, int]]:
         return {

@@ -30,7 +30,7 @@ class MazeGenerator(ABC):
         self.height = conf.height
         self.perfect = conf.perfect
         self.generated: bool = False
-        self.logo = Logos(conf.logo.strip("\n"), conf)
+        self.logo = Logos(conf.logo.strip("\n"), conf, False)
         self.blocked = self.logo.make_logo()
 
     def remove_wall_between(

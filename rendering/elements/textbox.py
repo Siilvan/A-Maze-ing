@@ -53,6 +53,7 @@ class CanvasTextBox(CanvasElement):
         self.window.put_image(
             image, self.global_position.x, self.global_position.y
         )
+        image.destroy(self.window.mlx, self.window.mptr)
         return super()._draw()
 
     def get_rect(self) -> Rect:
@@ -84,7 +85,8 @@ class CanvasTextBox(CanvasElement):
         im.save(im_path)
         return MlxImage.from_image(self.window.mlx, self.window.mptr, im_path)
 
-    def key_press(self, button: int, fil: None = None) -> None:
+    @override
+    def _on_key_press(self, button: int, fil: None = None) -> None:
         if button in (65505, 65506):
             self.shift_held = True
             return
@@ -104,7 +106,8 @@ class CanvasTextBox(CanvasElement):
             self.text += char
             self.dirty = True
 
-    def key_release(self, button: int, fil: None = None) -> None:
+    @override
+    def _on_key_release(self, button: int) -> None:
         if button in (65505, 65506):
             self.shift_held = False
 
@@ -113,10 +116,3 @@ class CanvasTextBox(CanvasElement):
         if self.focused != hit:
             self.dirty = True
         self.focused = hit
-        if self.focused:
-            self.window.mlx.mlx_hook(
-                self.window.wptr, 2, 1, self.key_press, None
-            )
-            self.window.mlx.mlx_hook(
-                self.window.wptr, 3, 2, self.key_release, None
-            )

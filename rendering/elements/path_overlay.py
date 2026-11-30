@@ -18,10 +18,10 @@ class PathOverlay(CanvasElement):
         super().__init__()
         self.show_solution = False
         self._trail: MlxImage | None = None
-        self.update_vars(maze)
+        self.set_vars(maze)
         self.set_solution(maze, solution)
 
-    def update_vars(self, maze: CanvasMaze) -> None:
+    def set_vars(self, maze: CanvasMaze) -> None:
         new_scale = maze.cell_scale
         new_side = maze.cell_size[0]
         if (self._trail is not None and
@@ -59,7 +59,7 @@ class PathOverlay(CanvasElement):
             maze: CanvasMaze,
             solution: list[tuple[int, int]] | None
             ) -> None:
-        self.update_vars(maze)
+        self.set_vars(maze)
         self.solution: list[Vector2] | None = None
         if (solution is not None):
             self.solution = [
@@ -84,6 +84,12 @@ class PathOverlay(CanvasElement):
             self.draw_solution()
         else:
             self.clear()
+
+    @override
+    def _destroy(self) -> None:
+        if self._trail is not None:
+            self._trail.destroy(self.window.mlx, self.window.mptr)
+            self._trail = None
 
     @override
     def clear(self) -> None:
