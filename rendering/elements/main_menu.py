@@ -107,12 +107,13 @@ class CanvasMainMenu(CanvasElement):
 
     def _regen_maze(self,
                     tint: Color = Colors.WHITE) -> None:
-        try:
-            self.conf = MazeConfig.from_file(self.conf_path)
-        except MazeConfig.ParseError as e:
-            Logger.get().w(f"{e.msg}")
-        except Exception as e:
-            Logger.get().w(str(e))
+        if (self.conf_path is not None):
+            try:
+                self.conf = MazeConfig.from_file(self.conf_path)
+            except MazeConfig.ParseError as e:
+                Logger.get().w(f"{e.msg}")
+            except Exception as e:
+                Logger.get().w(str(e))
         self.gen = new_gen = RowByRowMazeGenerator(self.conf)
         new_gen.generate_maze()
         new_gen.write_grid_to_file()
