@@ -68,8 +68,9 @@ class CanvasMaze(CanvasElement):
             for x in range(len(self.grid[y])):
                 self.draw_cell(x, y)
         end = time.perf_counter()
-        self.get_rect()
         Logger.get().i(f"Done! time taken: {end - s:.3}s")
+        self.get_rect()
+        self.clear_image_cache()
 
     def draw_cell(self, x: int, y: int) -> None:
         img = self._get_cell_image(self.grid[y][x], Vector2(x, y))
@@ -144,7 +145,6 @@ class CanvasMaze(CanvasElement):
             grid: list[list[int]],
             window: MlxWindow,
             enclosed: set[tuple[int, int]]) -> None:
-        self.clear_image_cache()
         self.grid = grid
         self.enclosed = enclosed
         maze_space = Vector2(window.width - 700, window.height - 200)
@@ -157,7 +157,6 @@ class CanvasMaze(CanvasElement):
         self.cell_scale = scale
         self.cell_size = (side, side)
         self.image_side = round(REAL_CELL_SIZE * scale)
-
 
 if __name__ == "__main__":
     Logger.get().w("You're running the wrong file dawg")

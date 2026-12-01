@@ -146,7 +146,8 @@ class CanvasElement(ABC):
         if self.rect.size == Vector2(0, 0):
             return
         for c in self.children:
-            c.clear()
+            if (not self.rect.has_point(c.global_position)):
+                c.clear()
         if not self.dirty:
             return
         image: MlxImage = MlxImage.new_image(

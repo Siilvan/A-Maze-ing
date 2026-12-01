@@ -111,6 +111,7 @@ class CanvasText(CanvasElement):
 
     @override
     def _draw(self) -> None:
+        now = time.perf_counter()
         if self._image is None:
             self._image = self._get_string_image(self._text)
             if self._image is None:
