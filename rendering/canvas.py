@@ -56,6 +56,7 @@ class CanvasElement(ABC):
     for the program to behave properly.
     """
     def __init__(self) -> None:
+        self._always_clear_children: bool = False
         self._initialized: bool = False
         self.parent: CanvasElement | None = None
         self._dirty: bool = True
@@ -146,7 +147,8 @@ class CanvasElement(ABC):
         if self.rect.size == Vector2(0, 0):
             return
         for c in self.children:
-            if (not self.rect.has_point(c.global_position)):
+            if (not self.rect.has_point(c.global_position)
+                    or self._always_clear_children):
                 c.clear()
         if not self.dirty:
             return
