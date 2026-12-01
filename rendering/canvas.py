@@ -147,8 +147,6 @@ class CanvasElement(ABC):
         if self.rect.size == Vector2(0, 0):
             return
         for c in self.children:
-            if (not self.rect.has_point(c.global_position)
-                    or self._always_clear_children):
                 c.clear()
         if not self.dirty:
             return
