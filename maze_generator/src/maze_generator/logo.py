@@ -62,6 +62,14 @@ CHARS: dict[str, list[str]] = {
 
 
 class Logos:
+    """
+    Manages the creation of the logo's grid.
+
+    Args:
+        logo: The string to make for the logo.
+        conf: Config object to get the maze's width and height.
+        ask: If the program should prompt the user in case of the logo being too big.
+    """
     def __init__(self, logo: str, conf: MazeConfig, ask: bool) -> None:
         self.logo = logo
         self.width = conf.width
@@ -75,6 +83,13 @@ class Logos:
         ]
 
     def make_logo(self) -> list[list[bool]] | None:
+        """
+        Creates the grid of the logo.
+
+        Returns:
+            list[list[bool]]: The logo's grid.
+                True if that cell is part of the logo, otherwise false.
+        """
         glyph_rows = 5
         logo_grid: list[list[bool]] = [[] for _ in range(glyph_rows)]
         if not self.logo:
@@ -111,6 +126,17 @@ class Logos:
         return self.full_logo
 
     def check_logo_fit(self) -> int:
+        """
+        Check whether the maze is big enough for the logo.
+
+        Returns an int. Which specifies what to do,
+        needed since the logo is checked in both config and the maze generator.
+        Asks the user whether they want to continue with an empty logo,
+        if the specified logo is too small for the maze.
+
+        Returns:
+            int: Gets checked by make_logo and changes behaviour based on this int.
+        """
         logo_len = 0
         for i in range(len(self.logo)):
             logo_len += 3

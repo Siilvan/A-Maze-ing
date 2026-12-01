@@ -1,4 +1,5 @@
 from ..canvas import CanvasElement, Vector2, Rect
+from typing import override
 
 
 class CanvasContainer(CanvasElement):
@@ -18,6 +19,12 @@ class CanvasContainer(CanvasElement):
         super().__init__()
 
     def _layout(self) -> Vector2:
+        """
+        Positions all the children, based on spacing and padding.
+
+        Returns:
+            total: The new size of the container.
+        """
         main = self.padding
         cross = 0
 
@@ -42,9 +49,11 @@ class CanvasContainer(CanvasElement):
         self.rect = Rect(total, self.global_position)
         return total
 
+    @override
     def get_rect(self) -> Rect:
         self._layout()
         return self.rect
 
+    @override
     def _pre_draw(self) -> None:
         self._layout()

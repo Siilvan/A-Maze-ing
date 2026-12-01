@@ -22,7 +22,7 @@ class GameOverlay(CanvasElement):
     Draws and cleans the required elements for the game.
 
     Args:
-        maze: The maze object on which the game should be based
+        maze: The maze object on which the game should be based.
     """
     def __init__(
             self,
@@ -36,6 +36,12 @@ class GameOverlay(CanvasElement):
         self.on_game_end: Callable | None = None
 
     def set_vars(self, maze: CanvasMaze) -> None:
+        """
+        Sets the attributes based on the given maz eobject.
+
+        Args:
+            maze: The object on which to base the new values
+        """
         self.maze = maze
         self.conf = maze.conf
         self.cell_size = maze.cell_size
@@ -70,6 +76,15 @@ class GameOverlay(CanvasElement):
         return self.rect
 
     def _cell_origin(self, cell: tuple[int, int]) -> Vector2:
+        """
+        Calculates the position of the given cell on the screen.
+
+        Args:
+            cell: The coordinates of the cell.
+
+        Returns:
+            Vector2: Object containing the x and position of the given cell.
+        """
         return Vector2(
             cell[0] * self.cell_size[0] + self.global_position.x,
             cell[1] * self.cell_size[1] + self.global_position.y,
@@ -79,6 +94,17 @@ class GameOverlay(CanvasElement):
             self, cell: tuple[int, int],
             img_size: Vector2, scale: float
             ) -> Vector2:
+        """
+        Calculates the coordinates to place an image in the middle of the cell.
+
+        Args:
+            cell: Used to get the starting coordinates.
+            img_size: The size of the image you want to place.
+            scale: How much the image should be scaled up or down by.
+
+        Returns:
+            Vector2: The top left coordinates of where to place the image to center it.
+        """
         origin = self._cell_origin(cell)
         w = round(img_size.x * scale)
         h = round(img_size.y * scale)
@@ -88,6 +114,18 @@ class GameOverlay(CanvasElement):
         )
 
     def _get_goal(self, goal_scale: float) -> MlxImage | None:
+        """
+        Sets the goal image.
+
+        Builds the goal image on the first call.
+        On other calls the already built image is returned.
+
+        Args:
+            goal_scale: How much the goal should be scaled up/down by.
+
+        Returns:
+            MlxImage: The image of the goal.
+        """
         if self._goal is None:
             self._goal = MlxImage.from_image(
                 self.window.mlx,
@@ -98,6 +136,12 @@ class GameOverlay(CanvasElement):
         return self._goal
 
     def start_game(self) -> None:
+        """
+        Initialises everything needed for the game.
+
+        Calculates the scale of the goal and player.
+        Draws the goal and adds the player as a child.
+        """
         p_scale = (self.cell_size[0] / PLAYER_IMG_SIZE.x) / 2
         self.player = Player(
             "john_deliverer_2.jpg",
@@ -126,6 +170,12 @@ class GameOverlay(CanvasElement):
         self.start_time = time.perf_counter()
 
     def end_game(self) -> None:
+        """
+        Cleans up the game's resources.
+
+        Displays small result text. Cleans up all the resources.
+        Redraws the grid and reverts the menu.
+        """
         if self.completed:
             final_time = round(self.end_time - self.start_time, 2)
             self.result(f"IT TOOK YOU {final_time} SECONDS")
@@ -147,6 +197,12 @@ class GameOverlay(CanvasElement):
             self.on_game_end()
 
     def move_player(self, dir: int) -> None:
+        """
+        Moves the player, checks if the position landed on the exit,
+
+        Args:
+            dir: The direction the player should move in.
+        """
         new_pos = self.player.take_step(dir)
         if new_pos == Vector2.from_tuple(self.conf.exit_pos):
             self.end_time = time.perf_counter()
@@ -154,6 +210,12 @@ class GameOverlay(CanvasElement):
             self.end_game()
 
     def result(self, message: str) -> None:
+        """
+        Creates a text element, displaying the messsage at the top of the screen.
+
+        Args:
+            message: The message to display.
+        """
         text_pos = Vector2(
             round(self.window.width / 2), 45
             )

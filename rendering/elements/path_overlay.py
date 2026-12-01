@@ -29,6 +29,12 @@ class PathOverlay(CanvasElement):
         self.set_solution(maze, solution)
 
     def set_vars(self, maze: CanvasMaze) -> None:
+        """
+        Sets the attributes.
+
+        Args:
+            maze: The object on which the new attributes will be based.
+        """
         new_scale = maze.cell_scale
         new_side = maze.cell_size[0]
         if (self._trail is not None and
@@ -66,6 +72,13 @@ class PathOverlay(CanvasElement):
             maze: CanvasMaze,
             solution: list[tuple[int, int]] | None
             ) -> None:
+        """
+        Updates the solution to show.
+
+        Args:
+            maze: maze object to update the attributes.
+            solution: The new solution to display.
+        """
         self.set_vars(maze)
         self.solution: list[Vector2] | None = None
         if (solution is not None):
@@ -74,6 +87,12 @@ class PathOverlay(CanvasElement):
                     ]
 
     def draw_solution(self) -> None:
+        """
+        Draws the solution over the maze.
+
+        Marks part of a cell red for each coordinate in the solution,
+        excluding entry and exit.
+        """
         if (self.solution is None):
             return None
         marker = self._get_trail()
@@ -85,6 +104,7 @@ class PathOverlay(CanvasElement):
                 (step.y * self.cell_size[1]) + self.global_position.y)
             self.window.put_image(marker, pos.x, pos.y)
 
+    @override
     def _draw(self) -> None:
         self.get_rect()
         if self.show_solution:

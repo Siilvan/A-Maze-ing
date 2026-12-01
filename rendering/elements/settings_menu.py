@@ -5,7 +5,7 @@ from .text import CanvasText
 from .textbox import CanvasTextBox
 from .button import CanvasButton
 from .container import CanvasContainer
-from typing import Any, Callable
+from typing import Any, Callable, override
 import os
 
 
@@ -38,15 +38,24 @@ class CanvasSettings(CanvasElement):
         self.settings_dict: dict[str, CanvasTextBox] = {}
         self.vbox = CanvasContainer(10, 0, True)
 
+    @override
     def get_rect(self) -> Rect:
         self.rect = self.vbox.get_rect()
         return self.rect
 
+    @override
     def _draw(self) -> None:
         self.rect = self.get_rect()
         super()._draw()
 
     def save_settings(self) -> None:
+        """
+        Validates and saves the settings.
+
+        Tries to validate the new values.
+        On success it saves the settings at conf_path.
+        On failure rolls back the settings to before the given changes.
+        """
         if self.conf_path is None:
             Logger.get().e(
                 "No config path specified. "
@@ -95,6 +104,7 @@ class CanvasSettings(CanvasElement):
         if (self.parent is not None):
             self.parent.remove_child(self)
 
+    @override
     def _initialize(self) -> None:
         self.add_child(self.vbox)
         for setting, val in self.conf_fields.items():

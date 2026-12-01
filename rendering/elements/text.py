@@ -16,11 +16,26 @@ FONT_PATH = Path(__file__).resolve().parent / "../static/fonts/rainyhearts.ttf"
 
 @lru_cache(maxsize=None)
 def get_font(size: int) -> ImageFont.FreeTypeFont:
+    """
+    Loads the font with the given size and caches it on first call.
+
+    Args:
+        size: In what size the font should be loaded.
+    """
     return ImageFont.truetype(FONT_PATH, size)
 
 
 @lru_cache(maxsize=4096)
 def measure_text(string: str, size: int) -> tuple[int, int]:
+    """
+    Gets the measurments of the given string.
+
+    Measurments are cached in a LRU dict, with a cap of 4096 entries.
+
+    Args:
+        string: The text to get the measurements from.
+        size: The size of the string.
+    """
     font = get_font(size)
     ascent, descent = font.getmetrics()
     return max(1, round(font.getlength(string))), ascent + descent
