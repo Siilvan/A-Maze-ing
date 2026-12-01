@@ -68,8 +68,10 @@ class Logos:
     Args:
         logo: The string to make for the logo.
         conf: Config object to get the maze's width and height.
-        ask: If the program should prompt the user in case of the logo being too big.
+        ask: If the program should prompt the user in case
+        of the logo being too big.
     """
+
     def __init__(self, logo: str, conf: MazeConfig, ask: bool) -> None:
         self.logo = logo
         self.width = conf.width
@@ -107,9 +109,8 @@ class Logos:
         result = self.check_logo_fit()
         if result == 0:
             return [
-                [False for _ in range(self.width)]
-                for _ in range(self.height)
-                ]
+                [False for _ in range(self.width)] for _ in range(self.height)
+            ]
         elif result == 1:
             pass
         elif result == 2:
@@ -135,7 +136,8 @@ class Logos:
         if the specified logo is too small for the maze.
 
         Returns:
-            int: Gets checked by make_logo and changes behaviour based on this int.
+            int: Gets checked by make_logo and changes behaviour based
+            on this int.
         """
         logo_len = 0
         for i in range(len(self.logo)):

@@ -158,5 +158,6 @@ class CanvasMaze(CanvasElement):
         self.cell_size = (side, side)
         self.image_side = round(REAL_CELL_SIZE * scale)
 
+
 if __name__ == "__main__":
     Logger.get().w("You're running the wrong file dawg")

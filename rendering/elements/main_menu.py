@@ -8,7 +8,7 @@ from .button import CanvasButton
 from .path_overlay import PathOverlay
 from .settings_menu import CanvasSettings
 from .game import GameOverlay
-from maze_generator import RowByRowMazeGenerator, MazeConfig, Logger
+from maze_generator import RowByRowMazeGenerator, MazeConfig
 
 
 class CanvasMainMenu(CanvasElement):

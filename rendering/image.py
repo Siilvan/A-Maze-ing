@@ -1,5 +1,3 @@
-import time
-
 from mlx import Mlx
 from PIL import Image
 
@@ -52,16 +50,17 @@ class MlxImage:
         )
 
     @classmethod
-    def from_bytes(cls,
-                   mlx: Mlx,
-                   mlxptr: int,
-                   data: bytes,
-                   width: int,
-                   height: int,
-                   bg: Color = Colors.TRANSPARENT,
-                   bg_padding: int = 0,
-                   modulate: Color = Colors.WHITE,
-        ) -> "MlxImage | None":
+    def from_bytes(
+        cls,
+        mlx: Mlx,
+        mlxptr: int,
+        data: bytes,
+        width: int,
+        height: int,
+        bg: Color = Colors.TRANSPARENT,
+        bg_padding: int = 0,
+        modulate: Color = Colors.WHITE,
+    ) -> "MlxImage | None":
         image = MlxImage.new_image(mlx, mlxptr, width, height)
         if (modulate != Colors.WHITE):
             mod: bytes = modulate.to_bytes(image.iformat)
@@ -87,8 +86,7 @@ class MlxImage:
                 else:
                     # RGBA -> ARGB (big endian)
                     row[i:i + 4] = row[i + 3:i + 4] + row[i:i + 3]
-                if (modulate != Colors.WHITE
-                    and alpha > 0):
+                if (modulate != Colors.WHITE and alpha > 0):
                     for b in range(4):
                         row[i + b] = int(row[i + b] * mod[b]/255)
             image.pixels[dst_start:dst_start + width * 4] = row
@@ -142,8 +140,8 @@ class MlxImage:
         """
         Sets all the pixels of an image to one color
         """
-        bcolor: bytes = color.to_bytes(cformat=self.iformat)
         bpp: int = self.bppixels // 8
+        bcolor: bytes = color.to_bytes(cformat=self.iformat)[:bpp]
         rowcolor: bytes = bcolor * self.width
         if (self.sizeline == len(rowcolor)):
             self.pixels[: len(rowcolor) * self.height] = rowcolor * self.height
