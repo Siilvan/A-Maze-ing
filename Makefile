@@ -2,19 +2,25 @@ EXECUTABLE=./a_maze_ing.py
 VENV_DIR=./.venv
 VENV_PYTHON=$(VENV_DIR)/bin/python3
 PYTHON_PATH=$(shell which python3)
+BUILD_DIR=./dist
 MYPY_FLAGS=--warn-return-any \
 		   --warn-unused-ignores \
 		   --ignore-missing-imports \
 		   --disallow-untyped-defs \
 		   --check-untyped-defs
 
-install:
-	python3 -m venv $(VENV_DIR)
-	$(VENV_PYTHON) -m pip install -r ./requirements.txt
-	rm -rf ./maze_generator/build
+install: build
+	@python3 -m venv $(VENV_DIR) 1>/dev/null 2>&1
+	@$(VENV_PYTHON) -m pip install -r ./requirements.txt 1>/dev/null 2>&1
+	@rm -rf ./maze_generator/build 1>/dev/null 2>&1
+	@echo "\033[32mInstall done!\033[0m"
 
 build:
-	python3 -m pip wheel ./maze_generator/ --no-deps -w ./dist
+	@echo "\033[34mBuilding...\033[0m"
+	@python3 -m pip wheel ./maze_generator/ --no-deps -w $(BUILD_DIR) 1>/dev/null 2>&1
+	@echo "\033[34mRemoving artefacts...\033[0m"
+	@rm -rf ./maze_generator/build
+	@echo "\033[32mBuild done!\033[0m"
 
 _check-install:
 	@if [ ! -f "$(VENV_PYTHON)" ]; then \
@@ -76,11 +82,15 @@ clean:
 	fi;
 	@if [ -f "$(VENV_PYTHON)" ]; then \
 		yes | $(VENV_PYTHON) -m pip uninstall maze_generator 1>/dev/null; \
-		echo "\033[32m\nUninstalled maze_generator.\033[0m"; \
+		echo "\034[32m\nUninstalled maze_generator.\033[0m"; \
 	fi
 	@if [ -d $(VENV_DIR) ]; then \
-		echo "Removing $(VENV_DIR)..."; \
+		echo "\033[34mRemoving $(VENV_DIR)...\033[0m"; \
 		rm -rf $(VENV_DIR); \
+	fi
+	@if [ -d $(BUILD_DIR) ]; then \
+		echo "\033[34mRemoving $(BUILD_DIR)...\033[0m"; \
+		rm -rf $(BUILD_DIR); \
 	fi
 	@echo "\033[32mDone!\033[0m"
 
