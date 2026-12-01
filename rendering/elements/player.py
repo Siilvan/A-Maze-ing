@@ -8,6 +8,20 @@ IMG_DIR = Path(__file__).resolve().parent / "../static/images/game"
 
 
 class Player(CanvasElement):
+    """
+    An image that moves based on user input.
+
+    Before moving it checks if theres a
+    wall in the direction its trying to move.
+
+    Args:
+        path: The path to the image to display as the player.
+        scale: The amount the image should be scaled
+            up/down by to fit it properly.
+        grid: The grid of the maze, used to check whether theres a wall.
+        start_pos: Coordinates of where the player should initially start.
+        cell_size: The size of the maze's cells.
+    """
     def __init__(
             self,
             path: str,

@@ -27,6 +27,18 @@ logger = Logger.get()
 
 
 class CanvasTextBox(CanvasElement):
+    """
+    Allows the provided text, to be changed by the user.
+
+    Changes the elements text based on user input.
+
+    Args:
+        text: The initial text of the textbox.
+        font_size: The size of the text.
+        color: The color of the text.
+        bg_color: The background color that is shown behind the last character,
+            when the user is focused on the textbox.
+    """
     def __init__(
         self, text: str, font_size: int = 12, color: Color = Colors.BLACK,
         bg_color: Color = Colors.WHITE

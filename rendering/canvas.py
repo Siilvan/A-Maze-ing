@@ -10,6 +10,13 @@ from rendering.window import MlxWindow
 
 
 class Rect:
+    """
+    Contains the dimensions of the border of an element.
+
+    Args:
+        size: The size the rect should be.
+        start: The coordinates of where the rect should start on the screen.
+    """
     def __init__(self, size: Vector2, start: Vector2) -> None:
         self.size = size
         self.start = start
@@ -40,7 +47,14 @@ class Rect:
 
 
 class CanvasElement(ABC):
+    """
+    The parent class of other elements.
 
+    Contains functions which almost all other elements need.
+
+    Contains abstract functions which every element needs
+    for the program to behave properly.
+    """
     def __init__(self) -> None:
         self._initialized: bool = False
         self.parent: CanvasElement | None = None
@@ -97,6 +111,10 @@ class CanvasElement(ABC):
         self._initialize()
 
     def dirty_tree(self) -> None:
+        """
+        Sets this element to dirty.
+        Propagates down to children.
+        """
         self.dirty = True
         for c in self.children:
             c.dirty_tree()
@@ -118,6 +136,13 @@ class CanvasElement(ABC):
             self.draw_rect()
 
     def clear(self) -> None:
+        """
+        Clears the elements rect.
+
+        Propagates down to children.
+        Sets the elements rect to the window background color,
+        if the element is dirty.
+        """
         if self.rect.size == Vector2(0, 0):
             return
         for c in self.children:
@@ -147,10 +172,9 @@ class CanvasElement(ABC):
     @abstractmethod
     def get_rect(self) -> Rect:
         """
-        Returns the rect of that item. If possible, try to avoid
-        using this method, and draw the item instead;
-        as this (in most cases) does all the steps of drawing
-        the item, but just doesn't.
+        Calculates the rect of the item and sets it to self.rect.
+
+        Returns: The rect of the item
         """
         ...
 
@@ -267,14 +291,29 @@ class CanvasElement(ABC):
         child.parent = None
 
     def destroy(self) -> None:
+        """
+        Calls _destroy on the element, propagates down to children elements.
+        """
         for c in self.children:
             c.destroy()
         self._destroy()
 
     def is_hovering(self, mouse_pos: Vector2) -> bool:
+        """
+        Checks whether the current elements is being hovered.
+
+        Returns:
+            bool: Decided on whether the element is being hovered or not.
+        """
         return self.rect.has_point(mouse_pos)
 
     def update_hover(self, mouse_pos: Vector2) -> None:
+        """
+        Updates the current elements hover state, propagates down to children.
+
+        Args:
+            mouse_pos: The position of the mouse.
+        """
         now = self.is_hovering(mouse_pos)
         if now and not self.hovered:
             self.hovered = True
@@ -286,12 +325,25 @@ class CanvasElement(ABC):
             c.update_hover(mouse_pos)
 
     def _on_hover_enter(self) -> None:
+        """
+        Contains how the element should behave when
+        the user starts hovering it.
+        """
         pass
 
     def _on_hover_exit(self) -> None:
+        """
+        Contains how the element should behave when the user stops hovering it.
+        """
         pass
 
     def close_window(self, mptr: int) -> None:
+        """
+        Closes the window.
+
+        Args:
+            mptr: Pointer of the window to close.
+        """
         self.destroy()
         self.window.mlx.mlx_loop_exit(mptr)
         Logger.get().i("Window got closed successfully!")

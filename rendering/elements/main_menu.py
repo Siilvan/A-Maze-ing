@@ -10,6 +10,20 @@ from maze_generator import RowByRowMazeGenerator, MazeConfig, Logger
 
 
 class CanvasMainMenu(CanvasElement):
+    """
+    A list of buttons, based on the options attribute.
+
+    Each option should have a respective function
+    (e.g. "Show Path" -> show_path()).
+
+    Args:
+        conf: Needed to keep track of changes made in the settings.
+        conf_path: The path to which the settings should be saved.
+        curr_maze: Updated when regenerate is called.
+        gen: The maze Generator object to use.
+        path_overlay: The overlay to show/hide the solution.
+        game_overlay: The overlay to show/hide the game.
+    """
     def __init__(
             self,
             conf: MazeConfig,

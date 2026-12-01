@@ -11,12 +11,14 @@ import os
 
 class CanvasSettings(CanvasElement):
     """
-    Canvas element that displays the maze configuration as editable settings.
+    A list of editable fields to display as settings.
 
-    Reads the config file at `conf_path` and builds one row per setting: a
-    label and a text box holding the value. A save button below the rows
-    writes the edited values back to the file. All children are positioned
-    relative to this element, so a parent container can move it freely.
+    Args:
+        conf: The fields are based on the attributes of
+            this object (expected_types as exception).
+        conf_path: The path to the file to which the settings should be safed.
+        path_set: If needed, the function to run when the settings are safed.
+            In this case, used to update the conf_path of the parent element.
     """
 
     def __init__(

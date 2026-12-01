@@ -16,6 +16,14 @@ EXIT_IMG_SIZE = Vector2(200, 200)
 
 
 class GameOverlay(CanvasElement):
+    """
+    An overlay for the game.
+
+    Draws and cleans the required elements for the game.
+
+    Args:
+        maze: The maze object on which the game should be based
+    """
     def __init__(
             self,
             maze: CanvasMaze,

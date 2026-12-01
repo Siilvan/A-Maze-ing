@@ -27,6 +27,14 @@ def measure_text(string: str, size: int) -> tuple[int, int]:
 
 
 class CanvasText(CanvasElement):
+    """
+    Renders the given text as an image on the screen.
+
+    Args:
+        text: The text to display.
+        font_size: The font size the text should be.
+        color: The color of the text.
+    """
     def __init__(
         self, text: str, font_size: int = 12, color: Color = Colors.BLACK
     ) -> None:

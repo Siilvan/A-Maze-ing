@@ -10,6 +10,13 @@ IMG_DIR = Path(__file__).resolve().parent / "../static/images/forest"
 
 
 class PathOverlay(CanvasElement):
+    """
+    An overlay to show/hide the provided path over the maze.
+
+    Args:
+        maze: Contains the needed values to make the path scale properly.
+        solution: List of coordinates, the path that is displayed.
+    """
     def __init__(
             self,
             maze: CanvasMaze,

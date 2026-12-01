@@ -2,6 +2,13 @@ from ..canvas import CanvasElement, Vector2, Rect
 
 
 class CanvasContainer(CanvasElement):
+    """
+    Positions children elements based on the arguments.
+
+    Args:
+        spacing: the amount of space between each child.
+        padding: amount of space between content and the container's border.
+    """
     def __init__(
         self, spacing: int = 10, padding: int = 100, vertical: bool = False
     ) -> None:

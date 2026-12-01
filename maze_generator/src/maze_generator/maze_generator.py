@@ -15,15 +15,11 @@ class MazeGenerator(ABC):
     """
     Base class for the maze generators.
 
-    Holds the grid, the logo mask and the stuff every generator needs:
-    editing walls, killing dead ends and the main generate_maze wrapper.
-    Child classes only have to fill in initial_grid.
-
-    Wall bits: 1 = north, 2 = east, 4 = south, 8 = west.
-    A cell of 15 means walls on all sides.
+    Holds values that are needed by every maze generator.
+    Contains functions which are useful for every maze generator.
     """
 
-    def __init__(self, conf: MazeConfig):
+    def __init__(self, conf: MazeConfig) -> None:
         """Sets up the size, a grid full of walls (15), and the logo mask."""
         self.config = conf
         self.width = conf.width
@@ -61,7 +57,12 @@ class MazeGenerator(ABC):
                 self._set_cell_at(cell_b, c_b & ~W)
 
     def get_maze(self) -> list[list[int]]:
-        """Gives back the grid."""
+        """
+        Gives back the grid.
+
+        Returns:
+            list[list[int]]: The value of each cell in the grid.
+        """
         return self.grid
 
     def generate_maze(self) -> None:
@@ -81,16 +82,25 @@ class MazeGenerator(ABC):
     @abstractmethod
     def initial_grid(self) -> None:
         """
-        Every generator has to have this.
-        Should create a perfect maze (no loops).
+        Creates a perfect maze.
+
+        Sets self.grid to the result.
         """
         pass
 
     def edit_wall(self, row: int, col: int, pwr: int, remove: bool) -> None:
         """
-        Adds or removes one wall on a cell,
-        and the opposing wall on the neighbour cell.
+        Edits the given wall.
+
+        Edits a wall of the given cell,
+        also changes the opposing wall on the opposing cell.
         Does nothing if the cell is part of the logo.
+
+        Args:
+            row: The row of the cell.
+            col: The column of the cell.
+            pwr: The index of the bit you want to remove.
+            remove: True to remove a wall. False to place a wall.
         """
         nbr = pow(2, pwr)
         row_dir = row + (pwr % 2 == 0) * (pwr - 1)
@@ -106,8 +116,19 @@ class MazeGenerator(ABC):
             self.grid[row_dir][cell_dir] |= opposite
 
     def get_allowed_walls(self, r_idx: int, c_idx: int, cell: int) -> int:
-        """For dead ends (3 walls) returns which walls we're allowed to remove.
-        Border and logo walls aren't allowed. Anything else gives 0."""
+        """
+        Checks which walls are allowed to be removed, for dead ends.
+
+        Borders of the maze and borders of the logo aren't allowed.
+
+        Args:
+            r_idx: Index of the current row.
+            c_idk: Index of the current column.
+            cell: The value of the current cell.
+
+        Returns:
+            int: An int where the set bits are the allowed walls.
+        """
         cnt = 0
         n = cell
         while n > 0:
@@ -138,7 +159,14 @@ class MazeGenerator(ABC):
     def _get_cell_at(self, pos: tuple[int, int]) -> int:
         """
         Returns the cell at the provided position.
-        raises index error if there is no cell
+
+        raises index error if there is no cell.
+
+        Args:
+            pos: Coordinates of the cell to get.
+
+        Returns:
+            int: value of the provided cell
         """
         return self.grid[pos[1]][pos[0]]
 
@@ -161,7 +189,17 @@ class MazeGenerator(ABC):
         return positions
 
     def is_open_3x3(self, r: int, c: int) -> bool:
-        """True if the 3x3 area starting at (r, c) has no walls."""
+        """
+        Checks whether the 3x3 area starting at (r, c) is fully open.
+
+        Args:
+            r: the row of the starting cell.
+            c: the column of the starting cell.
+
+        Returns:
+            bool: True if the area has no walls.
+                False if it has walls, or the starting cell is out of bounds.
+        """
         if r > self.height - 3 or c > self.width - 3:
             return False
         if r < 0 or c < 0:
@@ -177,8 +215,20 @@ class MazeGenerator(ABC):
         return True
 
     def creates_open_3x3(self, r: int, c: int) -> tuple[bool, int, int]:
-        """Checks the 9 blocks that include (r, c).
-        Returns the first open one it finds, if there are any."""
+        """
+        Checks whether any of the 9 3x3 areas containing given cell are open.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+
+        Returns:
+            tuple[bool, int, int]: True or false if it found an open area.
+                If it did, returns the coordinates
+                of the topleft cell of that area,
+                otherwise return the coordinates
+                of the given cell.
+        """
         for wr in range(r - 2, r + 1):
             for wc in range(c - 2, c + 1):
                 if self.is_open_3x3(wr, wc):
@@ -186,8 +236,15 @@ class MazeGenerator(ABC):
         return (False, r, c)
 
     def check_3x3(self, r: int, c: int) -> None:
-        """Puts random walls around the middle of any open 3x3 near (r, c)
-        until there are no open areas left."""
+        """
+        Puts 2 random walls in an open area containing the given cell.
+
+        Keeps placing walls while the 3x3 area is open.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+        """
         check_open, wr, wc = self.creates_open_3x3(r, c)
         while check_open:
             middle_walls = [3, 5, 6, 9, 10, 12]
@@ -198,9 +255,11 @@ class MazeGenerator(ABC):
             check_open, wr, wc = self.creates_open_3x3(r, c)
 
     def remove_dead_ends(self) -> None:
-        """Goes over the whole grid,
-        knocks a random wall out of every dead end,
-        then fixes any 3x3 room that it created."""
+        """
+        Removes a random allowed wall from all dead ends.
+
+        Repairs any 3x3 open areas the removal may have created.
+        """
         for r_idx, row in enumerate(self.grid):
             for c_idx, cell in enumerate(row):
                 allowed: int = self.get_allowed_walls(r_idx, c_idx, cell)
@@ -210,12 +269,20 @@ class MazeGenerator(ABC):
                     self.edit_wall(r_idx, c_idx, pwr, True)
                     self.check_3x3(r_idx, c_idx)
 
-    def is_blocked(self, y: int, x: int) -> bool:
-        """True if (y, x) is a logo cell.
-        Out of bounds counts as not blocked."""
-        if 0 <= x < self.width and 0 <= y < self.height:
+    def is_blocked(self, r: int, c: int) -> bool:
+        """
+        Checks if the given cell is part of the logo.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+
+        Returns:
+            bool: True if the cell is part of the logo, False otherwise.
+        """
+        if 0 <= c < self.width and 0 <= r < self.height:
             if self.blocked is not None:
-                return self.blocked[y][x]
+                return self.blocked[r][c]
         return False
 
     def grid_iterate(self) -> Generator[tuple[int, int, int]]:
