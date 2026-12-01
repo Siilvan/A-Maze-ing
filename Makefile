@@ -72,6 +72,7 @@ clean:
 	@if [ -f "$(VENV_PYTHON)" ]; then \
 		yes | $(VENV_PYTHON) -m pip uninstall mypy 1>/dev/null; \
 		yes | $(VENV_PYTHON) -m pip uninstall flake8 1>/dev/null; \
+		yes | $(VENV_PYTHON) -m pip uninstall maze_generator 1>/dev/null; \
 		echo "\033[32m\nUninstalled flake8 and mypy.\033[0m"; \
 	fi
 

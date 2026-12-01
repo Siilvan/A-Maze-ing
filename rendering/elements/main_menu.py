@@ -8,7 +8,7 @@ from .button import CanvasButton
 from .path_overlay import PathOverlay
 from .settings_menu import CanvasSettings
 from .game import GameOverlay
-from maze_generator import RowByRowMazeGenerator, MazeConfig
+from maze_generator import RowByRowMazeGenerator, MazeConfig, Logger
 
 
 class CanvasMainMenu(CanvasElement):
@@ -107,6 +107,12 @@ class CanvasMainMenu(CanvasElement):
 
     def _regen_maze(self,
                     tint: Color = Colors.WHITE) -> None:
+        try:
+            self.conf = MazeConfig.from_file(self.conf_path)
+        except MazeConfig.ParseError as e:
+            Logger.get().w(f"{e.msg}")
+        except Exception as e:
+            Logger.get().w(str(e))
         self.gen = new_gen = RowByRowMazeGenerator(self.conf)
         new_gen.generate_maze()
         new_gen.write_grid_to_file()

@@ -83,6 +83,11 @@ class MazeConfig:
             Fuck all
         """
         from .logo import Logos
+        try:
+            with open(self.output_path, "w") as _:
+                pass
+        except Exception:
+            raise PermissionError("Not allowed to write to output path.")
         if self.width < 2 or self.height < 2:
             raise MazeSizeException("Maze must be at least 2 wide and 2 high")
         if (not 0 <= self.entry_pos[1] < self.height or
