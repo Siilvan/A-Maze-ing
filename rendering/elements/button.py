@@ -13,6 +13,15 @@ logger = Logger.get()
 
 
 class CanvasButton(CanvasElement):
+    """
+    An element that reacts on clicks.
+
+    Args:
+        text: The text that should be displayed in the button.
+        callback: Decides the behaviour when the button is clicked.
+        font_size: The size of the displayed text. Default of 12.
+        color: The color of the text. Default is black.
+    """
     FONT_DIR: Path = Path(__file__).resolve().parent / "../static/fonts/"
 
     def __init__(
@@ -29,6 +38,7 @@ class CanvasButton(CanvasElement):
         self.container = CanvasContainer(30, 0, False)
         super().__init__()
 
+    @override
     def get_rect(self) -> Rect:
         self.rect = self.container.get_rect()
         return self.rect

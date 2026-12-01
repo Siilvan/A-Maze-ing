@@ -5,25 +5,27 @@ from .text import CanvasText
 from .textbox import CanvasTextBox
 from .button import CanvasButton
 from .container import CanvasContainer
-from typing import Any, Callable
+from typing import Any, Callable, override
 import os
 
 
 class CanvasSettings(CanvasElement):
     """
-    Canvas element that displays the maze configuration as editable settings.
+    A list of editable fields to display as settings.
 
-    Reads the config file at `conf_path` and builds one row per setting: a
-    label and a text box holding the value. A save button below the rows
-    writes the edited values back to the file. All children are positioned
-    relative to this element, so a parent container can move it freely.
+    Args:
+        conf: The fields are based on the attributes of
+            this object (expected_types as exception).
+        conf_path: The path to the file to which the settings should be safed.
+        path_set: If needed, the function to run when the settings are safed.
+            In this case, used to update the conf_path of the parent element.
     """
 
     def __init__(
             self,
             conf: MazeConfig,
             conf_path: str | None,
-            path_set: Callable | None = None,
+            path_set: Callable | None = None
             ) -> None:
         super().__init__()
         self.conf_path = conf_path
@@ -36,15 +38,24 @@ class CanvasSettings(CanvasElement):
         self.settings_dict: dict[str, CanvasTextBox] = {}
         self.vbox = CanvasContainer(10, 0, True)
 
+    @override
     def get_rect(self) -> Rect:
         self.rect = self.vbox.get_rect()
         return self.rect
 
+    @override
     def _draw(self) -> None:
         self.rect = self.get_rect()
         super()._draw()
 
     def save_settings(self) -> None:
+        """
+        Validates and saves the settings.
+
+        Tries to validate the new values.
+        On success it saves the settings at conf_path.
+        On failure rolls back the settings to before the given changes.
+        """
         if self.conf_path is None:
             Logger.get().e(
                 "No config path specified. "
@@ -93,6 +104,7 @@ class CanvasSettings(CanvasElement):
         if (self.parent is not None):
             self.parent.remove_child(self)
 
+    @override
     def _initialize(self) -> None:
         self.add_child(self.vbox)
         for setting, val in self.conf_fields.items():

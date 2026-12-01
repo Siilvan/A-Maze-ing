@@ -1,3 +1,5 @@
+from typing import override
+
 from ..canvas import CanvasElement, Rect
 from ..colors import Color, Colors
 from ..maze import CanvasMaze
@@ -6,10 +8,24 @@ from .button import CanvasButton
 from .path_overlay import PathOverlay
 from .settings_menu import CanvasSettings
 from .game import GameOverlay
-from maze_generator import RowByRowMazeGenerator, MazeConfig
+from maze_generator import RowByRowMazeGenerator, MazeConfig, Logger
 
 
 class CanvasMainMenu(CanvasElement):
+    """
+    A list of buttons, based on the options attribute.
+
+    Each option should have a respective function
+    (e.g. "Show Path" -> show_path()).
+
+    Args:
+        conf: Needed to keep track of changes made in the settings.
+        conf_path: The path to which the settings should be saved.
+        curr_maze: Updated when regenerate is called.
+        gen: The maze Generator object to use.
+        path_overlay: The overlay to show/hide the solution.
+        game_overlay: The overlay to show/hide the game.
+    """
     def __init__(
             self,
             conf: MazeConfig,
@@ -41,18 +57,29 @@ class CanvasMainMenu(CanvasElement):
         self.game_overlay.on_game_end = self.revert_menu
         super().__init__()
 
+    @override
     def get_rect(self) -> Rect:
         self.rect = self.vbox.get_rect()
         return self.rect
 
+    @override
     def _draw(self) -> None:
         self.rect = self.get_rect()
         super()._draw()
 
     def _set_conf_path(self, path: str) -> None:
+        """
+        Updates the conf_path.
+
+        Args:
+            path: The new value.
+        """
         self.conf_path = path
 
     def settings(self) -> None:
+        """
+        Opens/closes the settings menu when pressed.
+        """
         while len(self.vbox.children) > len(self.options):
             self.vbox.remove_child(self.vbox.children[len(self.options)])
             return
@@ -66,6 +93,9 @@ class CanvasMainMenu(CanvasElement):
         self._regen_maze()
 
     def game(self) -> None:
+        """
+        Starts the game, hides the the shortest route and updates the menu.
+        """
         if self.game_overlay.is_active:
             return
         self.path_overlay.show_solution = False
@@ -101,14 +131,23 @@ class CanvasMainMenu(CanvasElement):
         self._regen_maze(Colors.WHITE)
 
     def revert_menu(self) -> None:
+        """
+        Reverts the menu to the starting state, called when the game ends.
+        """
         self.options = self.main_options.copy()
         self.layout()
         self.dirty = True
 
     def give_up(self) -> None:
+        """
+        Ends the game when clicked.
+        """
         self.game_overlay.end_game()
 
     def show_path(self) -> None:
+        """
+        Shows/hides the shortest route from entry to exit.
+        """
         solution = self.gen.get_solution()
         if (solution is None):
             return None
@@ -120,6 +159,9 @@ class CanvasMainMenu(CanvasElement):
         self.path_overlay.dirty = True
 
     def layout(self) -> None:
+        """
+        Builds the menu based on the options attribute.
+        """
         if not self.children:
             self.add_child(self.vbox)
         for c in list(self.vbox.children):
@@ -130,5 +172,6 @@ class CanvasMainMenu(CanvasElement):
                 getattr(self, option.lower().replace(" ", "_")),
                 32, Colors.WHITE))
 
+    @override
     def _initialize(self) -> None:
         self.layout()

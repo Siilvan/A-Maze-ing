@@ -8,7 +8,19 @@ from .helpers import (
 
 
 class MazeConfig:
+    """
+    Contains attributes which are set based on the config file.
 
+    Args:
+        exit_pos: Coordinates of the exit in the maze.
+        entry_pos: Coordinates of the entry in the maze.
+        output_path: The path to the file in which the output should be saved.
+        perfect: Boolean whether the maze should be perfect or not.
+        width: The width of the maze.
+        height: The height of the maze.
+        logo: The logo to display in the maze.
+        seed: The seed of the maze.
+    """
     class ParseError(Exception):
         def __init__(self, msg: str, line_n: int, line: str) -> None:
             self.msg = msg
@@ -61,8 +73,8 @@ class MazeConfig:
 
     def validate_config(self) -> None:
         """
-        Validates the config and it's current parameters.
-        ensures everything is how it should be.
+        Checks if maze generation is possible with the current attributes.
+        Raises if a valid maze isnt possible.
         """
         from .logo import Logos
         if self.width < 2 or self.height < 2:

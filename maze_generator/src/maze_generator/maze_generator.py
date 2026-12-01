@@ -15,15 +15,11 @@ class MazeGenerator(ABC):
     """
     Base class for the maze generators.
 
-    Holds the grid, the logo mask and the stuff every generator needs:
-    editing walls, killing dead ends and the main generate_maze wrapper.
-    Child classes only have to fill in initial_grid.
-
-    Wall bits: 1 = north, 2 = east, 4 = south, 8 = west.
-    A cell of 15 means walls on all sides.
+    Holds values that are needed by every maze generator.
+    Contains functions which are useful for every maze generator.
     """
 
-    def __init__(self, conf: MazeConfig):
+    def __init__(self, conf: MazeConfig) -> None:
         """Sets up the size, a grid full of walls (15), and the logo mask."""
         self.config = conf
         self.width = conf.width
@@ -61,7 +57,12 @@ class MazeGenerator(ABC):
                 self._set_cell_at(cell_b, c_b & ~W)
 
     def get_maze(self) -> list[list[int]]:
-        """Gives back the grid."""
+        """
+        Gives back the grid.
+
+        Returns:
+            list[list[int]]: The value of each cell in the grid.
+        """
         return self.grid
 
     def generate_maze(self) -> None:
@@ -81,16 +82,25 @@ class MazeGenerator(ABC):
     @abstractmethod
     def initial_grid(self) -> None:
         """
-        Every generator has to have this.
-        Should create a perfect maze (no loops).
+        Creates a perfect maze.
+
+        Sets self.grid to the result.
         """
         pass
 
     def edit_wall(self, row: int, col: int, pwr: int, remove: bool) -> None:
         """
-        Adds or removes one wall on a cell,
-        and the opposing wall on the neighbour cell.
+        Edits the given wall.
+
+        Edits a wall of the given cell,
+        also changes the opposing wall on the opposing cell.
         Does nothing if the cell is part of the logo.
+
+        Args:
+            row: The row of the cell.
+            col: The column of the cell.
+            pwr: The index of the bit you want to remove.
+            remove: True to remove a wall. False to place a wall.
         """
         nbr = pow(2, pwr)
         row_dir = row + (pwr % 2 == 0) * (pwr - 1)
@@ -106,8 +116,19 @@ class MazeGenerator(ABC):
             self.grid[row_dir][cell_dir] |= opposite
 
     def get_allowed_walls(self, r_idx: int, c_idx: int, cell: int) -> int:
-        """For dead ends (3 walls) returns which walls we're allowed to remove.
-        Border and logo walls aren't allowed. Anything else gives 0."""
+        """
+        Checks which walls are allowed to be removed, for dead ends.
+
+        Borders of the maze and borders of the logo aren't allowed.
+
+        Args:
+            r_idx: Index of the current row.
+            c_idk: Index of the current column.
+            cell: The value of the current cell.
+
+        Returns:
+            int: An int where the set bits are the allowed walls.
+        """
         cnt = 0
         n = cell
         while n > 0:
@@ -138,7 +159,14 @@ class MazeGenerator(ABC):
     def _get_cell_at(self, pos: tuple[int, int]) -> int:
         """
         Returns the cell at the provided position.
-        raises index error if there is no cell
+
+        raises index error if there is no cell.
+
+        Args:
+            pos: Coordinates of the cell to get.
+
+        Returns:
+            int: value of the provided cell
         """
         return self.grid[pos[1]][pos[0]]
 
@@ -161,7 +189,17 @@ class MazeGenerator(ABC):
         return positions
 
     def is_open_3x3(self, r: int, c: int) -> bool:
-        """True if the 3x3 area starting at (r, c) has no walls."""
+        """
+        Checks whether the 3x3 area starting at (r, c) is fully open.
+
+        Args:
+            r: the row of the starting cell.
+            c: the column of the starting cell.
+
+        Returns:
+            bool: True if the area has no walls.
+                False if it has walls, or the starting cell is out of bounds.
+        """
         if r > self.height - 3 or c > self.width - 3:
             return False
         if r < 0 or c < 0:
@@ -177,8 +215,20 @@ class MazeGenerator(ABC):
         return True
 
     def creates_open_3x3(self, r: int, c: int) -> tuple[bool, int, int]:
-        """Checks the 9 blocks that include (r, c).
-        Returns the first open one it finds, if there are any."""
+        """
+        Checks whether any of the 9 3x3 areas containing given cell are open.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+
+        Returns:
+            tuple[bool, int, int]: True or false if it found an open area.
+                If it did, returns the coordinates
+                of the topleft cell of that area,
+                otherwise return the coordinates
+                of the given cell.
+        """
         for wr in range(r - 2, r + 1):
             for wc in range(c - 2, c + 1):
                 if self.is_open_3x3(wr, wc):
@@ -186,8 +236,15 @@ class MazeGenerator(ABC):
         return (False, r, c)
 
     def check_3x3(self, r: int, c: int) -> None:
-        """Puts random walls around the middle of any open 3x3 near (r, c)
-        until there are no open areas left."""
+        """
+        Puts 2 random walls in an open area containing the given cell.
+
+        Keeps placing walls while the 3x3 area is open.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+        """
         check_open, wr, wc = self.creates_open_3x3(r, c)
         while check_open:
             middle_walls = [3, 5, 6, 9, 10, 12]
@@ -198,9 +255,11 @@ class MazeGenerator(ABC):
             check_open, wr, wc = self.creates_open_3x3(r, c)
 
     def remove_dead_ends(self) -> None:
-        """Goes over the whole grid,
-        knocks a random wall out of every dead end,
-        then fixes any 3x3 room that it created."""
+        """
+        Removes a random allowed wall from all dead ends.
+
+        Repairs any 3x3 open areas the removal may have created.
+        """
         for r_idx, row in enumerate(self.grid):
             for c_idx, cell in enumerate(row):
                 allowed: int = self.get_allowed_walls(r_idx, c_idx, cell)
@@ -211,8 +270,16 @@ class MazeGenerator(ABC):
                     self.check_3x3(r_idx, c_idx)
 
     def is_blocked(self, y: int, x: int) -> bool:
-        """True if (y, x) is a logo cell.
-        Out of bounds counts as not blocked."""
+        """
+        Checks if the given cell is part of the logo.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+
+        Returns:
+            bool: True if the cell is part of the logo, False otherwise.
+        """
         if (self.blocked is None):
             return (False)
         if 0 <= x < self.width and 0 <= y < self.height:
@@ -283,12 +350,11 @@ class RowByRowMazeGenerator(MazeGenerator):
 
     Builds the maze one row at a time, using sets to track which cells
     are already connected so no loops appear. Works around the logo cells
-    so nothing gets trapped. Good for big mazes since it only looks at one
-    row at a time.
+    so nothing gets trapped.
     """
 
     def __init__(self, conf: MazeConfig) -> None:
-        """Same as the base setup, with the extra needed set traching stuff."""
+        """Same as the base setup, with the extra needed set tracking stuff."""
         super().__init__(conf)
         self.sets: list[int] = []
         self.new_sets: list[int] = []
@@ -296,9 +362,6 @@ class RowByRowMazeGenerator(MazeGenerator):
 
     @override
     def initial_grid(self) -> None:
-        """Builds the maze one row at a time
-        make sets, join some horizontally,
-        fix any stuck sets, then open some paths down."""
         self.compute_can_continue()
         for y in range(self.height):
             self.sets = self.new_sets
@@ -317,9 +380,15 @@ class RowByRowMazeGenerator(MazeGenerator):
                 self.v_corridors(self.grid[y], y)
 
     def compute_can_continue(self) -> None:
-        """Works out, for each cell,
-        if you can still keep going down from it to the
-        bottom row without getting trapped by the logo. Saved in self.ok."""
+        """
+        Check for each cell if it can reach the bottom of the grid.
+
+        Checks from bottom to top, skipping the bottom row. Keeps track of segments
+        (neighbouring cells that aren't interrupted by a logo cell).
+        Checks if any cell in the segment has a cell below it that can reach the bottom.
+        If so, all the cells in the segment can reach the bottom.
+        Gets saved in self.ok
+        """
         h, w = self.height, self.width
         ok = [[False] * w for _ in range(h)]
         for x in range(w):
@@ -342,20 +411,32 @@ class RowByRowMazeGenerator(MazeGenerator):
                         ok[y][c] = True
         self.ok = ok
 
-    def can_go_down(self, y: int, x: int) -> bool:
-        """True if the cell and the one below it are
-        free and the one below isn't a dead pocket."""
+    def can_go_down(self, r: int, c: int) -> bool:
+        """
+        Checks whether the given cell can go down into a cell that can reach the bottom.
+
+        Args:
+            r: The row of the cell to check.
+            c: The column of the cell to check.
+        """
         return (
-            not self.is_blocked(y, x)
-            and not self.is_blocked(y + 1, x)
-            and self.ok[y + 1][x]
+            not self.is_blocked(r, c)
+            and not self.is_blocked(r + 1, c)
+            and self.ok[r + 1][c]
         )
 
     def force_valid_sets(self, row: list[int], y: int) -> None:
-        """Makes sure every set in the row has
-        at least one cell that can go down.
-        If one is stuck, it gets merged with a neighbouring set.
-        Errors if it's completely boxed in."""
+        """
+        Makes sure every set in the row has a cell that can go down.
+
+        If a set doesn't have a cell that can go down,
+        it's merged with a neighbouring set.
+        Raises if a cell is fully enclosed.
+
+        Args:
+            row: The current row's cells.
+            y: The index of the row.
+        """
         if y == self.height - 1:
             return
         while True:
@@ -405,10 +486,16 @@ class RowByRowMazeGenerator(MazeGenerator):
                 raise ValueError(f"set {stuck_sets[0]} is fully enclosed")
 
     def initialise_sets(self, row_above: list[int] = []) -> None:
-        """Gives every cell in the new row a set id.
-        Cells with an open path from above
-        inheret their set, the rest get a new one.
-        Also builds the members lookup."""
+        """
+        Initialises the sets of the new row.
+
+        If the cell above the current cell merged downwards,
+        the current cell inherits that set id.
+        Builds the members dict.
+
+        Args:
+            row_above: The cells of the row above the current one.
+        """
         self.members: dict[int, list[int]] = {}
         for x in range(self.width):
             if row_above and (row_above[x] & S) == 0:
@@ -420,7 +507,15 @@ class RowByRowMazeGenerator(MazeGenerator):
             self.members.setdefault(s_id, []).append(x)
 
     def merge_sets(self, set_a: int, set_b: int) -> None:
-        """Merges two sets, relabelling the smaller one so it stays fast."""
+        """
+        Merges the two given sets.
+
+        Relabels variables so the smaller set always gets merged into the bigger one.
+
+        Args:
+            set_a: One of the sets to merge.
+            set_b: The other set to merge.
+        """
         if set_a == set_b:
             return
         a, b = self.members[set_a], self.members[set_b]
@@ -433,9 +528,16 @@ class RowByRowMazeGenerator(MazeGenerator):
         del self.members[set_b]
 
     def v_corridors(self, row: list[int], y: int) -> None:
-        """Opens the south walls.
-        Every set gets at least one way down, plus some
-        extras at random (40%). Cells above a dead pocket always open."""
+        """
+        Opens the south walls.
+
+        Every set is guaranteed one way down, with a 42% chance for extra.
+        Cells above a dead pocket are always merged.
+
+        Args:
+            row: The current row's cells.
+            y: The index of the current row.
+        """
         set_dict: dict[int, list[int]] = {}
         for x in range(self.width):
             if self.new_sets[x] in set_dict.keys():
@@ -468,9 +570,18 @@ class RowByRowMazeGenerator(MazeGenerator):
         merge_chance: float,
         row_above: list[int] = [],
     ) -> None:
-        """Randomly joins neighbouring cells of different
-        sets sideways (not through the logo),
-        then opens the north wall of cells that connect up to the row above."""
+        """
+        Merges cells horizontally, if both cells are in different sets.
+
+        Does not merge through logo.
+        Opens the north wall if the cell above connects down.
+
+        Args:
+            row: The current row's cells.
+            y: The index of the current row.
+            merge_chance: The chance for sets to merge.
+            row_above: The cells of the row, above the current one.
+        """
         for x in range(self.width - 1):
             if (
                 self.new_sets[x] != self.new_sets[x + 1]

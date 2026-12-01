@@ -13,13 +13,23 @@ from rendering.image import MlxImage
 from rendering.window import MlxWindow
 from rendering.vector import Vector2
 
+IMG_DIR = Path(__file__).resolve().parent / "./static/images/forest"
 CELL_SIZE = 50
 REAL_CELL_SIZE = 70
-CELL_SCALE = 1.5
-IMG_DIR = Path(__file__).resolve().parent / "./static/images/forest"
 
 
 class CanvasMaze(CanvasElement):
+    """
+    Draws the maze, based on provided arguments.
+
+    Args:
+        grid: The grid of the maze to draw.
+        maze_config: Used to draw the entry and exit in the maze.
+        window: Used to calculate the amount of space
+            the maze is allowed to use.
+        enclosed: A set of coordinates containing the
+            cells that are enclosed by the logo.
+    """
     def __init__(self, grid: list[list[int]],
                  maze_config: MazeConfig,
                  window: MlxWindow,

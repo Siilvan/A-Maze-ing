@@ -44,6 +44,9 @@ class Color:
 
 
 class Colors(Color, Enum):
+    """
+    A preset of colors.
+    """
     # Basics
     BLACK = (0, 0, 0)
     WHITE = (255, 255, 255)
