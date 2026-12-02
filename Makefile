@@ -82,7 +82,7 @@ clean:
 	fi;
 	@if [ -f "$(VENV_PYTHON)" ]; then \
 		yes | $(VENV_PYTHON) -m pip uninstall maze_generator 1>/dev/null; \
-		echo "\034[32m\nUninstalled maze_generator.\033[0m"; \
+		echo "\033[32m\nUninstalled maze_generator.\033[0m"; \
 	fi
 	@if [ -d $(VENV_DIR) ]; then \
 		echo "\033[34mRemoving $(VENV_DIR)...\033[0m"; \
