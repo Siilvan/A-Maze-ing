@@ -108,3 +108,48 @@ except Exception as e:
     Logger.get().e(f"{e}")
 return None
 ```
+
+# Algorithms
+The `maze_generator` module supports two algorithms for maze generation: Eller's and DFS Algorithm. Seperate explanation about both algorithms can be found below.
+
+## Eller's algorithm
+Eller's algorithm is implemented inside the `RowByRowGenerator` class, with tweaks to make it work for this project.
+
+This algorithm was chosen mostly for the following reasons:
+- **Low memory footprint**: Compared to other algorithms, Eller's algorithm uses way less memory, making it ideal for big mazes. This mostly comes from it needing only the state of the current and previous row, unlike other algorithms like DFS which store the entire grid in memory. (Who would ever use DFS anyways.)
+- **Linear time**: Processing a row of `width` takes (hopefully) `O(width)` time.
+- **Perfect maze**: Eller's algorithm always results in a perfect maze.
+
+## DFS algorithm
+The DFS algorithm is implemented in the `DFSMazeGenerator` class.
+
+This algorith was chosen mostly for the following reasons:
+- **Easy to implement**: DFS algorithm, is one of the easiest maze generators to implement. Which makes coding and needed debugging a lot easier.
+- **Long corridors**: Since DFS uses backtracking, the resulting paths are often longer with less branches.
+
+# Team/project management
+
+
+## Roles
+Since this project was made by only two people, we didn't feel it was necessary to have strict per person roles. Both of us just chose what we wanted to work on.
+What was done by who:
+- **Eller's algorithm**: Silvan
+- **DFS algorithm**: Nolan
+- **Our own rendering build on mlx**: Nolan & Silvan (80/20?)
+- **Algorithms for solving the maze**: Silvan
+- **Makefile**: Nolan
+- **Putting the project together**: Nolan & Silvan (30/70)
+- **Game**: Silvan
+- **Config handling**: Nolan
+
+## Planning
+We did not have an exact time frame in mind for this project. Since the bonus of this project essentially was "Do what you want". We did exactly that and worked on the project until we grew tired of it. Both of us are pretty happy with the final result and the amount of time it took.
+
+## Improvements
+The thing that needs the most improvement out of everything is the rendering (or mlx).
+
+## Tools
+For this project we use the following tools:
+- **Pillow**
+- **concurrent.futures**
+- **pixilart**
