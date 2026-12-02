@@ -135,7 +135,7 @@ Since this project was made by only two people, we didn't feel it was necessary 
 What was done by who:
 - **Eller's algorithm**: Silvan
 - **DFS algorithm**: Nolan
-- **Our own rendering build on mlx**: Nolan & Silvan (80/20?)
+- **Our own rendering build on mlx**: Nolan & Silvan (80/20)
 - **Algorithms for solving the maze**: Silvan
 - **Makefile**: Nolan
 - **Putting the project together**: Nolan & Silvan (30/70)
