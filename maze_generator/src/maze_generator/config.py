@@ -66,6 +66,9 @@ class MazeConfig:
         """
         Returns the config seed of the maze if it exists,
         a random seed otherwise
+
+        Returns:
+            The seed
         """
         if self.seed is None:
             return random.getrandbits(8 * 4)
@@ -75,8 +78,16 @@ class MazeConfig:
         """
         Checks if maze generation is possible with the current attributes.
         Raises if a valid maze isnt possible.
+
+        Returns:
+            Fuck all
         """
         from .logo import Logos
+        try:
+            with open(self.output_path, "w") as _:
+                pass
+        except Exception:
+            raise PermissionError("Not allowed to write to output path.")
         if self.width < 2 or self.height < 2:
             raise MazeSizeException("Maze must be at least 2 wide and 2 high")
         if (not 0 <= self.entry_pos[1] < self.height or
@@ -103,7 +114,8 @@ class MazeConfig:
         Attemps to parse a config object from a file of
         KEY=VALUE pairs.
 
-        returns None on failure
+        Returns:
+            A MazeConfig instance on success, raises on error (ANY ERROR)
         """
         config: "MazeConfig" = cls()
         with open(path, "r") as f:
@@ -132,6 +144,9 @@ class MazeConfig:
         """
         Checks wether the provided line should be skipped:
         (comment or empty line)
+
+        Returns:
+            wether the provided line should be skipped.
         """
         line = line.strip()
         return line.startswith("#") or line == ""
@@ -139,6 +154,9 @@ class MazeConfig:
     def _parse_line(self, line: str, line_n: int) -> tuple[str, str]:
         """
         Parses a config line, returns a tuple containing (key, val)
+
+        Returns:
+            A tuple containing (key, val)
         """
         line = line.strip()
         eq_pos: int = line.find("=")
@@ -160,6 +178,9 @@ class MazeConfig:
         Assigns the key with id `key` with the value `val`.
         only attemps to do so if val is of the right type,
         and key exists.
+
+        Returns:
+            Wether or not it was able to assign the key
         """
         key = key.lower()
         # Ensure that this object has an attribute with the keyname

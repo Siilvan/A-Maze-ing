@@ -1,3 +1,3 @@
-./maze_generator
+./dist/maze_generator-1.0.0-py3-none-any.whl
 ./libs/mlx/ubuntu/mlx-2.2-py3-none-any.whl
 pillow==13.0.0

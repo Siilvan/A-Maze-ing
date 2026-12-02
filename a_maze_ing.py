@@ -35,6 +35,8 @@ def load_conf(conf_path: str) -> MazeConfig | None:
         Logger.get().e(f"{e}")
     except ManualExit as e:
         Logger.get().e(f"{e}")
+    except Exception as e:
+        Logger.get().e(f"{e}")
     return None
 
 

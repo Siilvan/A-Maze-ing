@@ -1,14 +1,26 @@
 EXECUTABLE=./a_maze_ing.py
-VENV_PYTHON=./.venv/bin/python3
+VENV_DIR=./.venv
+VENV_PYTHON=$(VENV_DIR)/bin/python3
+PYTHON_PATH=$(shell which python3)
+BUILD_DIR=./dist
 MYPY_FLAGS=--warn-return-any \
 		   --warn-unused-ignores \
 		   --ignore-missing-imports \
 		   --disallow-untyped-defs \
 		   --check-untyped-defs
 
-install:
-	python3 -m venv .venv
-	$(VENV_PYTHON) -m pip install -r ./requirements.txt
+install: build
+	@python3 -m venv $(VENV_DIR) 1>/dev/null 2>&1
+	@$(VENV_PYTHON) -m pip install -r ./requirements.txt 1>/dev/null 2>&1
+	@rm -rf ./maze_generator/build 1>/dev/null 2>&1
+	@echo "\033[32mInstall done!\033[0m"
+
+build:
+	@echo "\033[34mBuilding...\033[0m"
+	@python3 -m pip wheel ./maze_generator/ --no-deps -w $(BUILD_DIR) 1>/dev/null 2>&1
+	@echo "\033[34mRemoving artefacts...\033[0m"
+	@rm -rf ./maze_generator/build
+	@echo "\033[32mBuild done!\033[0m"
 
 _check-install:
 	@if [ ! -f "$(VENV_PYTHON)" ]; then \
@@ -17,17 +29,16 @@ _check-install:
 	fi
 
 _install-lint-tools:
-	@if ! $(VENV_PYTHON) -c 'import flake8' 1>/dev/null 2>&1; then \
+	@if ! $(PYTHON_PATH) -c 'import flake8' 1>/dev/null 2>&1; then \
 		echo '\033[33mFlake8 is not installed, installing it...\033[0m'; \
-		$(VENV_PYTHON) -m pip install flake8 1>/dev/null; \
+		$(PYTHON_PATH) -m pip install flake8 1>/dev/null; \
 		echo "\033[32mDone!\033[0m"; \
 	fi
-	@if ! $(VENV_PYTHON) -c 'import mypy' 1>/dev/null 2>&1; then \
+	@if ! $(PYTHON_PATH) -c 'import mypy' 1>/dev/null 2>&1; then \
 		echo '\033[33mMypy is not installed, installing it...\033[0m'; \
-		$(VENV_PYTHON) -m pip install mypy 1>/dev/null; \
+		$(PYTHON_PATH) -m pip install mypy 1>/dev/null; \
 		echo "\033[32mDone!\033[0m"; \
 	fi
-
 
 debug: _check-install
 	$(VENV_PYTHON) -m pdb $(EXECUTABLE)
@@ -42,20 +53,20 @@ run: _check-install
 	fi
 	@$(VENV_PYTHON) $(EXECUTABLE) $(CONF)
 
-lint: _check_install _install-lint-tools
+lint: _install-lint-tools
 	@echo "\n\033[34m==== Flake 8 ====\033[0m"
-	@-$(VENV_PYTHON) -m flake8 . \
+	@-$(PYTHON_PATH) -m flake8 . \
 		&& echo "\033[32mflake8 outstandingly done!\033[0m";
 	@echo "\n\033[34m====  MY PY  ====\033[0m"
-	@-$(VENV_PYTHON) -m mypy . $(MYPY_FLAGS) \
+	@-$(PYTHON_PATH) -m mypy . $(MYPY_FLAGS) \
 		&& echo "\033[32mmypy well done!\033[0m";
 
 lint-strict: _check_install _install-lint-tools
 	@echo "\n\033[34m==== Flake 8 ====\033[0m"
-	@-$(VENV_PYTHON) -m flake8 . \
+	@-$(PYTHON_PATH) -m flake8 . \
 		&& echo "\033[32mflake8 outstandingly done!\033[0m";
 	@echo "\n\033[34m====  MY PY  ====\033[0m"
-	@-$(VENV_PYTHON) -m mypy --strict . \
+	@-$(PYTHON_PATH) -m mypy --strict . \
 		&& echo "\033[32mmypy outstandingly done!\033[0m";
 
 clean:
@@ -70,9 +81,17 @@ clean:
 		echo "\033[32mRemoved $$mp_count mypy directories\033[0m"; \
 	fi;
 	@if [ -f "$(VENV_PYTHON)" ]; then \
-		yes | $(VENV_PYTHON) -m pip uninstall mypy 1>/dev/null; \
-		yes | $(VENV_PYTHON) -m pip uninstall flake8 1>/dev/null; \
-		echo "\033[32m\nUninstalled flake8 and mypy.\033[0m"; \
+		yes | $(VENV_PYTHON) -m pip uninstall maze_generator 1>/dev/null; \
+		echo "\034[32m\nUninstalled maze_generator.\033[0m"; \
 	fi
+	@if [ -d $(VENV_DIR) ]; then \
+		echo "\033[34mRemoving $(VENV_DIR)...\033[0m"; \
+		rm -rf $(VENV_DIR); \
+	fi
+	@if [ -d $(BUILD_DIR) ]; then \
+		echo "\033[34mRemoving $(BUILD_DIR)...\033[0m"; \
+		rm -rf $(BUILD_DIR); \
+	fi
+	@echo "\033[32mDone!\033[0m"
 
 .PHONY: _check_install run install debug
