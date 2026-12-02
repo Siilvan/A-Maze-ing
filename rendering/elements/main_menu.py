@@ -109,7 +109,7 @@ class CanvasMainMenu(CanvasElement):
             self,
             tint: Color = Colors.WHITE,
             redraw_only: bool = False
-        ) -> None:
+    ) -> None:
         if (not redraw_only):
             if (self.conf_path is not None):
                 try:

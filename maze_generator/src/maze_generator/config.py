@@ -155,7 +155,7 @@ class MazeConfig:
                     real_key = "entry"
                 if (k == 'exit_pos'):
                     real_key = "exit"
-                logger.w(f"No parameter provided for {real_key}, " + 
+                logger.w(f"No parameter provided for {real_key}, " +
                          f"using the default value of '{getattr(config, k)}'")
         config.validate_config()
         return config
@@ -194,11 +194,11 @@ class MazeConfig:
         return (key, val)
 
     def _assign_key(
-            self, 
-            key: str, 
-            val: Any, 
+            self,
+            key: str,
+            val: Any,
             expected: dict[str, bool] | None = None
-        ) -> bool:
+    ) -> bool:
         """
         Assigns the key with id `key` with the value `val`.
         only attemps to do so if val is of the right type,
