@@ -105,6 +105,7 @@ class CanvasMainMenu(CanvasElement):
         self.layout()
         self.dirty = True
 
+<<<<<<< Updated upstream
     def _regen_maze(self,
                     tint: Color = Colors.WHITE) -> None:
         self.gen = new_gen = RowByRowMazeGenerator(self.conf)
@@ -115,6 +116,29 @@ class CanvasMainMenu(CanvasElement):
             new_grid,
             self.window,
             new_gen.logo.pocket_cells())
+=======
+    def _regen_maze(
+            self,
+            tint: Color = Colors.WHITE,
+            redraw_only: bool = False
+        ) -> None:
+        if (not redraw_only):
+            if (self.conf_path is not None):
+                try:
+                    self.conf = MazeConfig.from_file(self.conf_path)
+                except MazeConfig.ParseError as e:
+                    Logger.get().w(f"{e.msg}")
+                except Exception as e:
+                    Logger.get().w(str(e))
+            self.gen = new_gen = RowByRowMazeGenerator(self.conf)
+            new_gen.generate_maze()
+            new_gen.write_grid_to_file()
+            new_grid = new_gen.get_maze()
+            self.curr_maze.set_new_grid(
+                new_grid,
+                self.window,
+                new_gen.logo.pocket_cells())
+>>>>>>> Stashed changes
         self.curr_maze.cell_tint = tint
         self.curr_maze.conf = self.conf
         self.path_overlay.set_vars(self.curr_maze)
@@ -125,7 +149,7 @@ class CanvasMainMenu(CanvasElement):
     def change_color(self) -> None:
         new_color: Color = Colors.random()
         new_color.a = 255
-        self._regen_maze(new_color)
+        self._regen_maze(new_color, redraw_only=True)
 
     def reset_color(self) -> None:
         self._regen_maze(Colors.WHITE)
