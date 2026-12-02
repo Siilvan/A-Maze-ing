@@ -105,18 +105,6 @@ class CanvasMainMenu(CanvasElement):
         self.layout()
         self.dirty = True
 
-<<<<<<< Updated upstream
-    def _regen_maze(self,
-                    tint: Color = Colors.WHITE) -> None:
-        self.gen = new_gen = RowByRowMazeGenerator(self.conf)
-        new_gen.generate_maze()
-        new_gen.write_grid_to_file()
-        new_grid = new_gen.get_maze()
-        self.curr_maze.set_new_grid(
-            new_grid,
-            self.window,
-            new_gen.logo.pocket_cells())
-=======
     def _regen_maze(
             self,
             tint: Color = Colors.WHITE,
@@ -138,7 +126,6 @@ class CanvasMainMenu(CanvasElement):
                 new_grid,
                 self.window,
                 new_gen.logo.pocket_cells())
->>>>>>> Stashed changes
         self.curr_maze.cell_tint = tint
         self.curr_maze.conf = self.conf
         self.path_overlay.set_vars(self.curr_maze)
