@@ -103,7 +103,8 @@ class GameOverlay(CanvasElement):
             scale: How much the image should be scaled up or down by.
 
         Returns:
-            Vector2: The top left coordinates of where to place the image to center it.
+            Vector2: The top left coordinates of where to
+            place the image to center it.
         """
         origin = self._cell_origin(cell)
         w = round(img_size.x * scale)
@@ -187,7 +188,7 @@ class GameOverlay(CanvasElement):
             self._goal.clear_image(self.window.bg)
             self.window.put_image(self._goal, self.g_pos.x, self.g_pos.y)
             self._goal.destroy(self.window.mlx, self.window.mptr)
-            self._goal = None
+        self._goal = None
         self.is_active = False
         time.sleep(2)
         for c in list(self.children):
@@ -211,7 +212,8 @@ class GameOverlay(CanvasElement):
 
     def result(self, message: str) -> None:
         """
-        Creates a text element, displaying the messsage at the top of the screen.
+        Creates a text element, displaying the messsage at the
+        top of the screen.
 
         Args:
             message: The message to display.

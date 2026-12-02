@@ -70,7 +70,7 @@ class CanvasSettings(CanvasElement):
         try:
             with open(self.conf_path, "r") as curr_conf:
                 old_settings = curr_conf.read()
-        except FileNotFoundError:
+        except Exception:
             old_settings = None
 
         new_conf: MazeConfig | None = None

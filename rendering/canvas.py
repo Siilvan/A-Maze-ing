@@ -56,6 +56,7 @@ class CanvasElement(ABC):
     for the program to behave properly.
     """
     def __init__(self) -> None:
+        self._always_clear_children: bool = False
         self._initialized: bool = False
         self.parent: CanvasElement | None = None
         self._dirty: bool = True

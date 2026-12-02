@@ -269,7 +269,7 @@ class MazeGenerator(ABC):
                     self.edit_wall(r_idx, c_idx, pwr, True)
                     self.check_3x3(r_idx, c_idx)
 
-    def is_blocked(self, r: int, c: int) -> bool:
+    def is_blocked(self, y: int, x: int) -> bool:
         """
         Checks if the given cell is part of the logo.
 
@@ -280,9 +280,10 @@ class MazeGenerator(ABC):
         Returns:
             bool: True if the cell is part of the logo, False otherwise.
         """
-        if 0 <= c < self.width and 0 <= r < self.height:
-            if self.blocked is not None:
-                return self.blocked[r][c]
+        if (self.blocked is None):
+            return (False)
+        if 0 <= x < self.width and 0 <= y < self.height:
+            return self.blocked[y][x]
         return False
 
     def grid_iterate(self) -> Generator[tuple[int, int, int]]:
@@ -382,9 +383,11 @@ class RowByRowMazeGenerator(MazeGenerator):
         """
         Check for each cell if it can reach the bottom of the grid.
 
-        Checks from bottom to top, skipping the bottom row. Keeps track of segments
-        (neighbouring cells that aren't interrupted by a logo cell).
-        Checks if any cell in the segment has a cell below it that can reach the bottom.
+        Checks from bottom to top, skipping the bottom row.
+        Keeps track of segments (neighbouring cells that aren't interrupted
+        by a logo cell).
+        Checks if any cell in the segment has a cell below it that can
+        reach the bottom.
         If so, all the cells in the segment can reach the bottom.
         Gets saved in self.ok
         """
@@ -412,7 +415,8 @@ class RowByRowMazeGenerator(MazeGenerator):
 
     def can_go_down(self, r: int, c: int) -> bool:
         """
-        Checks whether the given cell can go down into a cell that can reach the bottom.
+        Checks whether the given cell can go down into a cell that
+        can reach the bottom.
 
         Args:
             r: The row of the cell to check.
@@ -509,7 +513,8 @@ class RowByRowMazeGenerator(MazeGenerator):
         """
         Merges the two given sets.
 
-        Relabels variables so the smaller set always gets merged into the bigger one.
+        Relabels variables so the smaller set always gets
+        merged into the bigger one.
 
         Args:
             set_a: One of the sets to merge.

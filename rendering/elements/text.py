@@ -90,11 +90,17 @@ class CanvasText(CanvasElement):
             self._invalidate()
 
     def _free_image(self) -> None:
+        """
+        Frees an image
+        """
         if self._image is not None:
             self._image.destroy(self.window.mlx, self.window.mptr)
             self._image = None
 
     def _invalidate(self) -> None:
+        """
+        Invalidates a thing
+        """
         self._free_image()
         self.dirty = True
 
@@ -121,6 +127,13 @@ class CanvasText(CanvasElement):
         )
 
     def _get_string_image(self, string: str) -> MlxImage | None:
+        """
+        Builds an image out of a string and a given font, returns that
+        MlxImage.
+
+        Returns:
+            An MlxImage instance that holds the string's data
+        """
         font = get_font(self.font_size)
         width, height = measure_text(string, self.font_size)
         ascent, _ = font.getmetrics()
@@ -132,6 +145,8 @@ class CanvasText(CanvasElement):
             font=font,
             fill=self.color.to_tuple(),
         )
-        im_path: str = "/tmp/PILtemp.png"
-        im.save(im_path)
-        return MlxImage.from_image(self.window.mlx, self.window.mptr, im_path)
+        return (MlxImage.from_bytes(self.window.mlx,
+                                    self.window.mptr,
+                                    data=im.convert('RGBA').tobytes(),
+                                    width=width,
+                                    height=height))

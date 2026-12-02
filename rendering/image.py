@@ -50,30 +50,24 @@ class MlxImage:
         )
 
     @classmethod
-    def from_image(
+    def from_bytes(
         cls,
         mlx: Mlx,
         mlxptr: int,
-        image_path: str,
-        scale: float = 1,
+        data: bytes,
+        width: int,
+        height: int,
         bg: Color = Colors.TRANSPARENT,
         bg_padding: int = 0,
+        modulate: Color = Colors.WHITE,
     ) -> "MlxImage | None":
-        """
-        Creates a new MlxImage instance from an existing image
-        """
-        pimg = Image.open(image_path).convert("RGBA")
-        if scale != 1:
-            width = round(pimg.width * scale)
-            height = round(pimg.height * scale)
-            pimg = pimg.resize((width, height), Image.Resampling.NEAREST)
-        width, height = pimg.size
         image = MlxImage.new_image(mlx, mlxptr, width, height)
-        src = pimg.tobytes()
+        if (modulate != Colors.WHITE):
+            mod: bytes = modulate.to_bytes(image.iformat)
         for y in range(height):
             src_start = y * width * 4
             dst_start = y * image.sizeline
-            row = bytearray(src[src_start:src_start + width * 4])
+            row = bytearray(data[src_start:src_start + width * 4])
             for x in range(width):
                 i = x * 4
                 alpha: int = row[i + 3]
@@ -92,8 +86,41 @@ class MlxImage:
                 else:
                     # RGBA -> ARGB (big endian)
                     row[i:i + 4] = row[i + 3:i + 4] + row[i:i + 3]
+                if (modulate != Colors.WHITE and alpha > 0):
+                    for b in range(4):
+                        row[i + b] = int(row[i + b] * mod[b]/255)
             image.pixels[dst_start:dst_start + width * 4] = row
         return image
+
+    @classmethod
+    def from_image(
+        cls,
+        mlx: Mlx,
+        mlxptr: int,
+        image_path: str,
+        scale: float = 1,
+        bg: Color = Colors.TRANSPARENT,
+        bg_padding: int = 0,
+        modulate: Color = Colors.WHITE,
+    ) -> "MlxImage | None":
+        """
+        Creates a new MlxImage instance from an existing image
+        """
+        pimg = Image.open(image_path).convert("RGBA")
+        if scale != 1:
+            width = round(pimg.width * scale)
+            height = round(pimg.height * scale)
+            pimg = pimg.resize((width, height), Image.Resampling.NEAREST)
+        width, height = pimg.size
+        src = pimg.tobytes()
+        return (MlxImage.from_bytes(mlx,
+                                    mlxptr,
+                                    data=src,
+                                    width=width,
+                                    height=height,
+                                    bg=bg,
+                                    bg_padding=bg_padding,
+                                    modulate=modulate))
 
     def destroy(self, mlx: Mlx, mptr: int) -> None:
         """
@@ -113,6 +140,11 @@ class MlxImage:
         """
         Sets all the pixels of an image to one color
         """
-        for x in range(self.width):
-            for y in range(self.height):
-                self.set_pixel(x, y, color)
+        bpp: int = self.bppixels // 8
+        bcolor: bytes = color.to_bytes(cformat=self.iformat)[:bpp]
+        rowcolor: bytes = bcolor * self.width
+        if (self.sizeline == len(rowcolor)):
+            self.pixels[: len(rowcolor) * self.height] = rowcolor * self.height
+        for y in range(self.height):
+            start = y * self.sizeline
+            self.pixels[start:start + len(rowcolor)] = rowcolor

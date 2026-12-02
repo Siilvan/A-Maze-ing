@@ -1,7 +1,7 @@
 from typing import override
 
 from ..canvas import CanvasElement, Rect
-from ..colors import Colors
+from ..colors import Color, Colors
 from ..maze import CanvasMaze
 from .container import CanvasContainer
 from .button import CanvasButton
@@ -38,6 +38,8 @@ class CanvasMainMenu(CanvasElement):
         self.main_options: list[str] = [
             "Regenerate",
             "Settings",
+            "Change color",
+            "Reset color",
             "Show path",
             "Game",
         ]
@@ -88,37 +90,7 @@ class CanvasMainMenu(CanvasElement):
         self.vbox.add_child(self.settings_window)
 
     def regenerate(self) -> None:
-        """
-        Generates a new grid and redraws the maze with the new grid.
-
-        Updates the MazeConfig object. Generates a new grid.
-        Updates the variables for the path and game overlay.
-        Redraws the maze with the new grid.
-        """
-        try:
-            if self.conf_path is not None:
-                self.conf = MazeConfig.from_file(self.conf_path)
-        except MazeConfig.ParseError as e:
-            Logger.get().e(
-                f"Parse error: {e.msg}\n\n\t{e.line_n}: {e.line[:-1]} < HERE\n"
-                )
-            return
-        except Exception as e:
-            Logger.get().e(f"{e}")
-            return
-        self.gen = new_gen = RowByRowMazeGenerator(self.conf)
-        new_gen.generate_maze()
-        new_gen.write_grid_to_file()
-        new_grid = new_gen.get_maze()
-        self.curr_maze.set_new_grid(
-            new_grid,
-            self.window,
-            new_gen.logo.pocket_cells())
-        self.curr_maze.conf = self.conf
-        self.path_overlay.set_vars(self.curr_maze)
-        self.game_overlay.set_vars(self.curr_maze)
-        if (self.parent is not None):
-            self.parent.dirty_tree()
+        self._regen_maze()
 
     def game(self) -> None:
         """
@@ -132,6 +104,42 @@ class CanvasMainMenu(CanvasElement):
         self.options = self.game_options.copy()
         self.layout()
         self.dirty = True
+
+    def _regen_maze(
+            self,
+            tint: Color = Colors.WHITE,
+            redraw_only: bool = False
+    ) -> None:
+        if (not redraw_only):
+            if (self.conf_path is not None):
+                try:
+                    self.conf = MazeConfig.from_file(self.conf_path)
+                except MazeConfig.ParseError as e:
+                    Logger.get().w(f"{e.msg}")
+                except Exception as e:
+                    Logger.get().w(str(e))
+            self.gen = new_gen = RowByRowMazeGenerator(self.conf)
+            new_gen.generate_maze()
+            new_gen.write_grid_to_file()
+            new_grid = new_gen.get_maze()
+            self.curr_maze.set_new_grid(
+                new_grid,
+                self.window,
+                new_gen.logo.pocket_cells())
+        self.curr_maze.cell_tint = tint
+        self.curr_maze.conf = self.conf
+        self.path_overlay.set_vars(self.curr_maze)
+        self.game_overlay.set_vars(self.curr_maze)
+        if (self.parent is not None):
+            self.parent.dirty_tree()
+
+    def change_color(self) -> None:
+        new_color: Color = Colors.random()
+        new_color.a = 255
+        self._regen_maze(new_color, redraw_only=True)
+
+    def reset_color(self) -> None:
+        self._regen_maze(Colors.WHITE)
 
     def revert_menu(self) -> None:
         """

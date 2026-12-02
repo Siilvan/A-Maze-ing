@@ -51,6 +51,10 @@ class CanvasTextBox(CanvasElement):
         self.shift_held = False
         super().__init__()
 
+    @override
+    def _initialize(self) -> None:
+        self._always_clear_children = True
+
     @property
     def display_text(self) -> str:
         return f"'{self.text}'"

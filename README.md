@@ -151,3 +151,6 @@ For this project we use the following tools:
 - **Pillow**
 - **concurrent.futures**
 - **pixilart**
+
+# License
+This project, and the maze generator module are both both protected under the GNU GPLv3 License, more in [LICENSE.md](./LICENSE.md)
