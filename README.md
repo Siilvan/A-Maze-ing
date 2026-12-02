@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Project Requirements
 - Maze generation should be part of a unique class "MazeGenerator"
 - Unique maze generation class must be within a standalone module
@@ -30,7 +29,6 @@
 - [x] Ensure border cells all have walls
 - [x] Ensure corridors can't be larger than 2 cells.
 - [x] Ensure maze contains **exactly** one path on "PERFECT"
-=======
 *This project has been created as part of the 42 curriculum by ngero, sgroenve.*
 
 # Description
@@ -189,4 +187,3 @@ For this project we use the following tools:
 
 # License
 This project, and the maze generator module are both both protected under the GNU GPLv3 License, more in [LICENSE.md](./LICENSE.md)
->>>>>>> Stashed changes
