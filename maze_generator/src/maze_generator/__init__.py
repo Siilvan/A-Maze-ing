@@ -6,7 +6,6 @@ from .solver import SolverBot
 from .helpers import (
     MazeGenerationException,
     MazeSizeException,
-    ManualExit,
     CharNotFound,
     Logger,
 )
@@ -17,7 +16,6 @@ __all__ = [
     "SolverBot",
     "MazeGenerationException",
     "MazeSizeException",
-    "ManualExit",
     "CharNotFound",
     "Logger",
     "DFSMazeGenerator",

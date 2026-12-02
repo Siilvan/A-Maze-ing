@@ -112,8 +112,6 @@ class Logos:
                 ]
         elif result == 1:
             pass
-        elif result == 2:
-            return None
         start_r = (self.height - glyph_rows) // 2
         start_c = (self.width - logo_width) // 2
 
@@ -145,20 +143,10 @@ class Logos:
 
         if self.height < 7 or self.width < logo_len + 2:
             if not self.ask:
-                return 0
-            Logger.get().w(
-                f"Maze too small for logo: must be at least {logo_len + 2}"
-                f" wide and 7 high."
-            )
-            Logger.get().w(
-                "Continue printing maze without logo? (y/n) ", end=""
-            )
-            sys.stdout.flush()
-            y_n = sys.stdin.readline().strip()
-            if y_n.lower() != "y":
-                return 2
-            else:
-                return 0
+                Logger.get().w(
+                    "Maze too small for specified logo, using an empty logo instead."
+                )
+            return 0
         return 1
 
     def pocket_cells(self) -> set[tuple[int, int]]:

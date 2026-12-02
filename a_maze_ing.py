@@ -3,7 +3,7 @@ import sys
 
 from maze_generator import (
     MazeConfig, RowByRowMazeGenerator,
-    MazeSizeException, MazeGenerationException, ManualExit,
+    MazeSizeException, MazeGenerationException,
     Logger)
 from rendering import (
     CanvasMaze, CanvasMainMenu, MlxWindow, Canvas, Colors,
@@ -33,7 +33,7 @@ def load_conf(conf_path: str) -> MazeConfig | None:
         Logger.get().e(f"{e}")
     except MazeGenerationException as e:
         Logger.get().e(f"{e}")
-    except ManualExit as e:
+    except Exception as e:
         Logger.get().e(f"{e}")
     return None
 
@@ -54,12 +54,8 @@ def main() -> None:
     if (conf is None):
         Logger.get().e("Failed to load configuration.")
         return
-    try:
-        generator = RowByRowMazeGenerator(conf)
-        generator.generate_maze()
-    except ManualExit as e:
-        Logger.get().e(f"{e}")
-        return
+    generator = RowByRowMazeGenerator(conf)
+    generator.generate_maze()
     grid: list[list[int]] = generator.get_maze()
     generator.write_grid_to_file()
     window: MlxWindow = MlxWindow()

@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 from typing import Callable
 
-from maze_generator import Logger, ManualExit
+from maze_generator import Logger
 from rendering.colors import Colors
 from rendering.image import MlxImage
 from rendering.vector import Vector2
@@ -398,12 +398,8 @@ class Canvas:
     def _catch_mouse_press(
         self, button: int, x: int, y: int, _p: None
     ) -> None:
-        try:
-            for c in self.children:
-                c.on_mouse_press(button, Vector2(x, y))
-        except ManualExit as e:
-            Logger.get().e(f"{e}")
-            self.close_window(self.window.mptr)
+        for c in self.children:
+            c.on_mouse_press(button, Vector2(x, y))
 
     def _catch_mouse_move(
             self, x: int, y: int, _p: None

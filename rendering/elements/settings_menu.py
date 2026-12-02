@@ -1,4 +1,4 @@
-from maze_generator import MazeConfig, Logger, ManualExit
+from maze_generator import MazeConfig, Logger
 from ..canvas import CanvasElement, Rect
 from ..colors import Colors
 from .text import CanvasText
@@ -81,9 +81,6 @@ class CanvasSettings(CanvasElement):
         except MazeConfig.ParseError as e:
             Logger.get().e(f"{e.msg}")
             return
-        except ManualExit as e:
-            Logger.get().e(f"{e}")
-            self.close_window(self.window.mptr)
         except Exception as e:
             Logger.get().e(f"{e}")
             return
