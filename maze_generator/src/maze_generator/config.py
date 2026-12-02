@@ -3,7 +3,7 @@ from typing import Any
 
 from .utils import try_parse
 from .helpers import (
-    MazeGenerationException, MazeSizeException, ManualExit
+    Logger, MazeGenerationException, MazeSizeException, ManualExit
     )
 
 
@@ -33,8 +33,8 @@ class MazeConfig:
         entry_pos: tuple[int, int] = (0, 0),
         output_path: str = "output.mz",
         perfect: bool = False,
-        width: int = 10,
-        height: int = 10,
+        width: int = 11,
+        height: int = 11,
         logo: str = "42",
         seed: int | None = None,
     ) -> None:
@@ -118,6 +118,16 @@ class MazeConfig:
             A MazeConfig instance on success, raises on error (ANY ERROR)
         """
         config: "MazeConfig" = cls()
+        expected: dict[str, bool] = {
+            "exit_pos": False,
+            "entry_pos": False,
+            "output_path": False,
+            "perfect": False,
+            "width": False,
+            "height": False,
+            "logo": False,
+            "seed": False,
+        }
         with open(path, "r") as f:
             line_n: int = 1
             line: str = f.readline()
@@ -127,7 +137,7 @@ class MazeConfig:
                     line_n += 1
                     continue
                 key, val = config._parse_line(line, line_n)
-                if not config._assign_key(key, val):
+                if not config._assign_key(key, val, expected):
                     raise MazeConfig.ParseError(
                         msg=f'Failed to assign \033[32m"{val}"\033[0m to'
                         + f" \033[33m{key}\033[0m, "
@@ -137,6 +147,16 @@ class MazeConfig:
                     )
                 line = f.readline()
                 line_n += 1
+        logger = Logger.get()
+        for k, v in expected.items():
+            if (not v):
+                real_key: str = k
+                if (k == 'entry_pos'):
+                    real_key = "entry"
+                if (k == 'exit_pos'):
+                    real_key = "exit"
+                logger.w(f"No parameter provided for {real_key}, " + 
+                         f"using the default value of '{getattr(config, k)}'")
         config.validate_config()
         return config
 
@@ -173,7 +193,12 @@ class MazeConfig:
             val = line[eq_pos + 1:comment_pos]
         return (key, val)
 
-    def _assign_key(self, key: str, val: Any) -> bool:
+    def _assign_key(
+            self, 
+            key: str, 
+            val: Any, 
+            expected: dict[str, bool] | None = None
+        ) -> bool:
         """
         Assigns the key with id `key` with the value `val`.
         only attemps to do so if val is of the right type,
@@ -185,6 +210,8 @@ class MazeConfig:
         key = key.lower()
         # Ensure that this object has an attribute with the keyname
         if hasattr(self, key):
+            if (expected is not None and key in expected):
+                expected[key] = True
             parsed: Any = try_parse(val, self.expected_types[key])
             if key == "seed" and val.lower() == "none":
                 setattr(self, key, None)
@@ -194,8 +221,12 @@ class MazeConfig:
             setattr(self, key, parsed)
             return True
         if key == "entry":
+            if (expected is not None):
+                expected["entry_pos"] = True
             return self._assign_key("entry_pos", val)
         if key == "exit":
+            if (expected is not None):
+                expected["exit_pos"] = True
             return self._assign_key("exit_pos", val)
         return False
 
