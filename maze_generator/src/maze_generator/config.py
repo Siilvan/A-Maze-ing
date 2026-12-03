@@ -3,7 +3,7 @@ from typing import Any
 
 from .utils import try_parse
 from .helpers import (
-    MazeGenerationException, MazeSizeException
+    MazeGenerationException, MazeSizeException, Logger
     )
 
 
