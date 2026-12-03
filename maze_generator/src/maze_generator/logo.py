@@ -1,6 +1,5 @@
 from .config import MazeConfig
 from collections import deque
-import sys
 from .helpers import Logger
 
 CHARS: dict[str, list[str]] = {
@@ -84,7 +83,7 @@ class Logos:
             [False for _ in range(self.width)] for _ in range(self.height)
         ]
 
-    def make_logo(self) -> list[list[bool]] | None:
+    def make_logo(self) -> list[list[bool]]:
         """
         Creates the grid of the logo.
 
@@ -146,7 +145,8 @@ class Logos:
         if self.height < 7 or self.width < logo_len + 2:
             if not self.ask:
                 Logger.get().w(
-                    "Maze too small for specified logo, using an empty logo instead."
+                    "Maze too small for specified logo, "
+                    "using an empty logo instead."
                 )
             return 0
         return 1
@@ -182,6 +182,7 @@ class Logos:
 
     def GridChars(self, char: str) -> list[list[bool]]:
         if char not in CHARS:
-            Logger.get().w(f"No Glyph for: {char}. Using space instead.")
+            if not self.ask:
+                Logger.get().w(f"No Glyph for: {char}. Using space instead.")
             char = " "
         return [[c == "#" for c in row] for row in CHARS[char]]
